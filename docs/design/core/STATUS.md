@@ -81,7 +81,7 @@
 ## 5. 相关文档
 
 - 类级设计：`core/`
-- 注解包：`annotations/`（架构见 [`../注解系统.md`](../注解系统.md)）
+- 注解包：`annotations/`（架构见 [`../注解系统.md`](../annotations/注解系统.md)）
 - 客户端/服务器画像：`core/CORE-PROFILES.md`
 - 平台/硬件边界：`core/PLATFORM-BOUNDARY.md`
 - 审计：`AUDIT.md`

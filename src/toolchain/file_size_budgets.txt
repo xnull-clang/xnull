@@ -1,5 +1,5 @@
 # 超限文件预算（path<TAB>当前行数）——只许降，不许涨。
-# 目标值见 docs/design/MAIN-X-SPLIT.md：main.x 拆完后 ≤ 3000 行。
+# 目标值见 docs/design/mainx拆分方案.md：main.x 拆完后 ≤ 3000 行。
 # 降下来之后，请把这里的数字同步改成新值；清到 3000 以内就从本文件删掉该行。
 src/mini/main.x	16600
 src/xdk/numerics/Numerics.x	4070

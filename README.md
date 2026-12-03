@@ -92,13 +92,13 @@ Not yet: package manager, formatter, project reactor, full standard library, pro
 
 ## Why XNull
 
-**Memory is a decision table, not an annotation.** Source never states reference strength. The compiler applies DET-01 — stack, ARC, or GC — and the runtime executes the choice. The policy is closed and written down, so it can be checked rather than guessed. See [S4](docs/solution-04-memory-management.md) and [`DET-01`](docs/design/DET-01.md).
+**Memory is a decision table, not an annotation.** Source never states reference strength. The compiler applies DET-01 — stack, ARC, or GC — and the runtime executes the choice. The policy is closed and written down, so it can be checked rather than guessed. See [S4](docs/语言方案04-内存管理.md) and [`DET-01`](docs/design/DET-01内存策略决策.md).
 
-**Errors are values.** `Result<T, E>` puts failure in the type system; `try` propagates it; `defer`/`errdefer` make cleanup explicit. There are no exceptions and no hidden unwinding. See [S5](docs/solution-05-error-handling.md).
+**Errors are values.** `Result<T, E>` puts failure in the type system; `try` propagates it; `defer`/`errdefer` make cleanup explicit. There are no exceptions and no hidden unwinding. See [S5](docs/语言方案05-错误处理.md).
 
-**Composition over inheritance, and no reflection.** Polymorphism is expressed with protocols, not fragile base classes. Fields are data, not getters and setters. Compile-time annotations generate code and metadata, so serialization and data mapping do not need runtime scanning. See [S2](docs/solution-02-object-programming.md) and [S3](docs/solution-03-annotation.md).
+**Composition over inheritance, and no reflection.** Polymorphism is expressed with protocols, not fragile base classes. Fields are data, not getters and setters. Compile-time annotations generate code and metadata, so serialization and data mapping do not need runtime scanning. See [S2](docs/语言方案02-对象与类.md) and [S3](docs/语言方案03-注解.md).
 
-**Bounded abstraction.** XNull does not aim for the largest abstraction space. It aims for designs that are decidable from source plus specification. The full capability map and the trade-offs are in [S0](docs/solution-00-language-capabilities.md); the comparison with other languages is in [`docs/design/LANGUAGE-COMPARISON.md`](docs/design/LANGUAGE-COMPARISON.md).
+**Bounded abstraction.** XNull does not aim for the largest abstraction space. It aims for designs that are decidable from source plus specification. The full capability map and the trade-offs are in [S0](docs/语言方案00-语言能力.md); the comparison with other languages is in [`docs/design/语言对比.md`](docs/design/语言对比.md).
 
 ### Explicitly unsupported, by design
 
@@ -145,19 +145,19 @@ xdk/                 XDK delivery package (install.sh)
 
 | Part | Topic |
 | --- | --- |
-| [S0](docs/solution-00-language-capabilities.md) | Capabilities and application boundaries |
-| [S1](docs/solution-01-basic-syntax.md) | Basic syntax |
-| [S2](docs/solution-02-object-programming.md) | Objects and protocols |
-| [S3](docs/solution-03-annotation.md) | Annotations |
-| [S4](docs/solution-04-memory-management.md) | Memory management |
-| [S5](docs/solution-05-error-handling.md) | Error handling |
-| [S6](docs/solution-06-tasks-and-concurrency.md) | Tasks and concurrency |
-| [S7](docs/solution-07-xdk.md) | XDK |
-| [S8](docs/solution-08-toolchain.md) | Toolchain |
-| [S9](docs/solution-09-ide.md) | IDE |
-| [S10](docs/solution-10-project-configuration.md) | Project configuration |
+| [S0](docs/语言方案00-语言能力.md) | Capabilities and application boundaries |
+| [S1](docs/语言方案01-基础语法.md) | Basic syntax |
+| [S2](docs/语言方案02-对象与类.md) | Objects and protocols |
+| [S3](docs/语言方案03-注解.md) | Annotations |
+| [S4](docs/语言方案04-内存管理.md) | Memory management |
+| [S5](docs/语言方案05-错误处理.md) | Error handling |
+| [S6](docs/语言方案06-任务与并发.md) | Tasks and concurrency |
+| [S7](docs/语言方案07-XDK.md) | XDK |
+| [S8](docs/语言方案08-工具链.md) | Toolchain |
+| [S9](docs/语言方案09-IDE.md) | IDE |
+| [S10](docs/语言方案10-项目配置.md) | Project configuration |
 
-Design documents: [`docs/design/README.md`](docs/design/README.md). Architecture baseline: [`docs/design/ARCHITECTURE.md`](docs/design/ARCHITECTURE.md).
+Design documents: [`docs/design/README.md`](docs/design/README.md). Architecture baseline: [`docs/design/架构基线.md`](docs/design/架构基线.md).
 
 ## Status
 
@@ -170,7 +170,7 @@ Design documents: [`docs/design/README.md`](docs/design/README.md). Architecture
 | IDE | Web IDE works; VS Code extension prototype |
 | Release | Research/implementation phase; no stability promise yet |
 
-**Roadmap, in order:** broader language coverage → XDK completion → project build and formatter → self-hosting release → production hardening. The queue is in [`src/mini/PLAN.md`](src/mini/PLAN.md); milestone evidence is in [`src/mini/MILESTONES.md`](src/mini/MILESTONES.md).
+**Roadmap, in order:** broader language coverage → XDK completion → project build and formatter → self-hosting release → production hardening. The queue is in [`src/mini/2x计划总览历史.md`](src/mini/2x计划总览历史.md); milestone evidence is in [`src/mini/MILESTONES.md`](src/mini/MILESTONES.md).
 
 Development is spec-first: features land with executable scenarios and regression gates, not feature checklists.
 

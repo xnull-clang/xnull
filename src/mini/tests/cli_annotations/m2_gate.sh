@@ -17,7 +17,7 @@ if ! "$HERE/run.sh" >"$LOG" 2>&1; then
     exit 1
 fi
 grep -q '^cli_annotations: PASS$' "$LOG"
-python3 - "$ROOT/docs/design/ANNOTATION-PLATFORM-PLAN.md" <<'PY'
+python3 - "$ROOT/docs/design/annotations/注解平台实施计划.md" <<'PY'
 import re, sys
 from pathlib import Path
 text=Path(sys.argv[1]).read_text(encoding='utf-8')

@@ -123,7 +123,7 @@ mini compiler  +  C runtime  +  XDK  +  xnull CLI  +  发布/安装物
 > **范围更正（2026-12-03）**：项目定位是 **Linux / Windows / macOS / 嵌入式** 四个平台。
 > 本文件里"Windows 原生支持默认不纳入""明确不做 Windows/嵌入式/实时"是 **1.0 交付范围** 的写法，
 > 曾被读成"项目不做 Windows/嵌入式"，属于错误信息，现予更正。
-> 1.0 实际交付 macOS + Linux；Windows 与嵌入式列入 [`平台路线.md`](平台路线.md) 的 1.x 路线；
+> 1.0 实际交付 macOS + Linux；Windows 与嵌入式列入 [`平台路线.md`](../平台路线.md) 的 1.x 路线；
 > 工程现状（runtime 尚无 `_WIN32` 分支、嵌入式无后端）如实写在路线文档，不再写成"不做"。
 
 范围外的东西进入 `POST-1.0.md`（届时新建），不进入 1.0 批次。

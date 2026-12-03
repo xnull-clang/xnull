@@ -47,8 +47,8 @@ python3 - "$ROOT" <<'PY'
 import re, sys
 from pathlib import Path
 root = Path(sys.argv[1])
-plan = (root / "docs/design/ANNOTATION-PLATFORM-PLAN.md").read_text(encoding="utf-8")
-catalog = (root / "docs/design/ANNOTATION-CATALOG.md").read_text(encoding="utf-8")
+plan = (root / "docs/design/annotations/注解平台实施计划.md").read_text(encoding="utf-8")
+catalog = (root / "docs/design/annotations/注解目录.md").read_text(encoding="utf-8")
 for milestone in range(0, 8):
     if not re.search(rf"^\| M{milestone} \|.*\|\s*implemented[^|]*\|", plan, flags=re.M):
         raise SystemExit(f"m7_gate: M{milestone} is not implemented")

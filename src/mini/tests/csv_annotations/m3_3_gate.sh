@@ -3,7 +3,7 @@ set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(git -C "$HERE" rev-parse --show-toplevel)
 "$HERE/run.sh"
-python3 - "$ROOT/docs/design/ANNOTATION-PLATFORM-PLAN.md" <<'PY'
+python3 - "$ROOT/docs/design/annotations/注解平台实施计划.md" <<'PY'
 import re, sys
 from pathlib import Path
 plan = Path(sys.argv[1]).read_text(encoding="utf-8")

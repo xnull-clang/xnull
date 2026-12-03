@@ -138,7 +138,7 @@ cc_link() {
   # GCC 14+ 把 -Wincompatible-pointer-types 从警告升为错误：生成的 C 里
   # `xn_Cls_Base * x = xn_Cls_Sub_new();` 这种上转型没有显式 cast。
   # 这里先压住该诊断保证 Linux 新版编译器可构建；正式修法是 codegen 发射 cast，
-  # 已登记为 docs/design/DEBT-REGISTER.md 的 C-01。
+  # 已登记为 docs/design/债务登记表.md 的 C-01。
   if ! cc -D_GNU_SOURCE -std=gnu11 -Wno-incompatible-pointer-types \
       -Werror=implicit-function-declaration -O2 -pthread -I "$RUNTIME" \
       -o "$out" "$cfile" "${srcs[@]}" "$res" -lz -lm 2> "${out}.cc.log"; then

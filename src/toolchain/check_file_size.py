@@ -48,7 +48,7 @@ def main():
             if not name.endswith(EXTS):
                 continue
             if name == "mini.c":
-                continue  # 生成物，由 BOOTSTRAP.md 的规则单独管
+                continue  # 生成物，由 自举种子策略.md 的规则单独管
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
             lines = count_lines(path)

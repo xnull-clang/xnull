@@ -92,13 +92,13 @@ static Int main() {
 
 ## 为什么是 XNull
 
-**内存是判定表，不是注解。** 源码不表达引用强度。编译器按 DET-01 选择栈、ARC 或 GC，运行时执行这个选择。策略是封闭的、写下来的，因此可以被检查，而不是靠猜。见 [S4](../docs/solution-04-memory-management.md) 和 [`DET-01`](../docs/design/DET-01.md)。
+**内存是判定表，不是注解。** 源码不表达引用强度。编译器按 DET-01 选择栈、ARC 或 GC，运行时执行这个选择。策略是封闭的、写下来的，因此可以被检查，而不是靠猜。见 [S4](../docs/语言方案04-内存管理.md) 和 [`DET-01`](../docs/design/DET-01内存策略决策.md)。
 
-**错误即值。** `Result<T, E>` 把失败放进类型系统；`try` 负责传播；`defer`/`errdefer` 让清理显式。没有异常，也没有隐藏的展开。见 [S5](../docs/solution-05-error-handling.md)。
+**错误即值。** `Result<T, E>` 把失败放进类型系统；`try` 负责传播；`defer`/`errdefer` 让清理显式。没有异常，也没有隐藏的展开。见 [S5](../docs/语言方案05-错误处理.md)。
 
-**组合优于继承，且没有反射。** 多态用协议表达，不用脆弱的基类。字段是数据，不是 getter/setter。编译期注解生成代码和元数据，序列化与数据映射不需要运行时扫描。见 [S2](../docs/solution-02-object-programming.md) 和 [S3](../docs/solution-03-annotation.md)。
+**组合优于继承，且没有反射。** 多态用协议表达，不用脆弱的基类。字段是数据，不是 getter/setter。编译期注解生成代码和元数据，序列化与数据映射不需要运行时扫描。见 [S2](../docs/语言方案02-对象与类.md) 和 [S3](../docs/语言方案03-注解.md)。
 
-**有界抽象。** XNull 不追求最大的抽象空间，而追求“源码 + 规范就能判定”的设计。完整能力地图和取舍见 [S0](../docs/solution-00-language-capabilities.md)；与其他语言的对比见 [`docs/design/LANGUAGE-COMPARISON.md`](../docs/design/LANGUAGE-COMPARISON.md)。
+**有界抽象。** XNull 不追求最大的抽象空间，而追求“源码 + 规范就能判定”的设计。完整能力地图和取舍见 [S0](../docs/语言方案00-语言能力.md)；与其他语言的对比见 [`docs/design/语言对比.md`](../docs/design/语言对比.md)。
 
 ### 明确不支持（设计如此）
 
@@ -145,19 +145,19 @@ xdk/                 XDK 交付包（install.sh）
 
 | 部分 | 主题 |
 | --- | --- |
-| [S0](../docs/solution-00-language-capabilities.md) | 能力与应用边界 |
-| [S1](../docs/solution-01-basic-syntax.md) | 基础语法 |
-| [S2](../docs/solution-02-object-programming.md) | 对象与协议 |
-| [S3](../docs/solution-03-annotation.md) | 注解 |
-| [S4](../docs/solution-04-memory-management.md) | 内存管理 |
-| [S5](../docs/solution-05-error-handling.md) | 错误处理 |
-| [S6](../docs/solution-06-tasks-and-concurrency.md) | 任务与并发 |
-| [S7](../docs/solution-07-xdk.md) | XDK |
-| [S8](../docs/solution-08-toolchain.md) | 工具链 |
-| [S9](../docs/solution-09-ide.md) | IDE |
-| [S10](../docs/solution-10-project-configuration.md) | 工程配置 |
+| [S0](../docs/语言方案00-语言能力.md) | 能力与应用边界 |
+| [S1](../docs/语言方案01-基础语法.md) | 基础语法 |
+| [S2](../docs/语言方案02-对象与类.md) | 对象与协议 |
+| [S3](../docs/语言方案03-注解.md) | 注解 |
+| [S4](../docs/语言方案04-内存管理.md) | 内存管理 |
+| [S5](../docs/语言方案05-错误处理.md) | 错误处理 |
+| [S6](../docs/语言方案06-任务与并发.md) | 任务与并发 |
+| [S7](../docs/语言方案07-XDK.md) | XDK |
+| [S8](../docs/语言方案08-工具链.md) | 工具链 |
+| [S9](../docs/语言方案09-IDE.md) | IDE |
+| [S10](../docs/语言方案10-项目配置.md) | 工程配置 |
 
-设计文档索引：[`docs/design/README.md`](../docs/design/README.md)。架构基线：[`docs/design/ARCHITECTURE.md`](../docs/design/ARCHITECTURE.md)。
+设计文档索引：[`docs/design/README.md`](../docs/design/README.md)。架构基线：[`docs/design/架构基线.md`](../docs/design/架构基线.md)。
 
 ## 状态
 
@@ -170,7 +170,7 @@ xdk/                 XDK 交付包（install.sh）
 | IDE | Web IDE 可用；VS Code 扩展为原型 |
 | 发布 | 研究与实现阶段；暂不承诺稳定性 |
 
-**路线图，按顺序：** 扩大语言覆盖 → 补全 XDK → 工程构建与格式化器 → 自举发布 → 生产级加固。队列见 [`src/mini/PLAN.md`](../src/mini/PLAN.md)；证据见 [`src/mini/MILESTONES.md`](../src/mini/MILESTONES.md)。
+**路线图，按顺序：** 扩大语言覆盖 → 补全 XDK → 工程构建与格式化器 → 自举发布 → 生产级加固。队列见 [`src/mini/2x计划总览历史.md`](../src/mini/2x计划总览历史.md)；证据见 [`src/mini/MILESTONES.md`](../src/mini/MILESTONES.md)。
 
 开发是规范优先的：特性随可执行场景和回归门禁一起落地，而不是按功能清单打勾。
 

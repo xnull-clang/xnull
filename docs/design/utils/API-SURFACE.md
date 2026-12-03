@@ -514,4 +514,4 @@
 | `xdk.metrics` / `xdk.trace` / `xdk.audit` | `@Metered`、`@Traced`、`@Audited` | 指标/追踪/审计包装 |
 | `xdk.test` / `xdk.schedule` | `@TestCase`、`@Before`、`@After`、`@Benchmark`、`@Scheduled` | 测试清单、作业注册 |
 
-完整矩阵与处理器规则见 [`../注解系统.md`](../注解系统.md) §5；包计数按当前 24 包口径，不因注解维度重算。
+完整矩阵与处理器规则见 [`../注解系统.md`](../annotations/注解系统.md) §5；包计数按当前 24 包口径，不因注解维度重算。

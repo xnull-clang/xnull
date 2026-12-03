@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG = ROOT / "docs/design/ANNOTATION-CATALOG.md"
-SURFACE = ROOT / "docs/design/API-SURFACE.md"
+CATALOG = ROOT / "docs/design/annotations/注解目录.md"
+SURFACE = ROOT / "docs/design/archive/接口面旧稿.md"
 XDF = ROOT / "src/xdk"
 
 TARGET_BLOCK = re.compile(r"@annotation\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{(.*?)\n\}", re.S)
@@ -139,7 +139,7 @@ def main():
     for name, info in sorted(decls.items()):
         row = catalog.get(name)
         if row is None:
-            gaps.append(f"{info['file']}:{info['line']}: @{name} missing from ANNOTATION-CATALOG.md")
+            gaps.append(f"{info['file']}:{info['line']}: @{name} missing from 注解目录.md")
             continue
         if row["targets"] and sorted(row["targets"]) != sorted(info["targets"]):
             gaps.append(f"{CATALOG}:{row['line']}: @{name} targets doc={row['targets']} declared={info['targets']}")

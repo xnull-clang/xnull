@@ -42,7 +42,7 @@ else
     }
 fi
 
-python3 - "$ROOT/docs/design/ANNOTATION-PLATFORM-PLAN.md" <<'PY'
+python3 - "$ROOT/docs/design/annotations/注解平台实施计划.md" <<'PY'
 import re
 import sys
 from pathlib import Path

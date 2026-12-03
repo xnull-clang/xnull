@@ -134,7 +134,7 @@ pkg_prompt() {
         "范围 = docs/design/t0/$doc 的全部 T0-X 条目，不缩范围、不跳过。" \
         "$extra" \
         "实现后扩展 src/mini/tests/xdk_core.x 覆盖该包新面，并同步更新 xdk_core.out；不得删除旧断言，不得改期望值迁就实现。" \
-        "批内不跑门禁、不提交、不汇报、不列待办；批末跑一次 src/mini/build.sh + src/mini/tests/xdk.sh + src/mini/tests/xdk_core.sh，更新该文档、AUDIT.md、src/xdk/PLAN.md 与 xdk/lib 镜像，提交一次。" \
+        "批内不跑门禁、不提交、不汇报、不列待办；批末跑一次 src/mini/build.sh + src/mini/tests/xdk.sh + src/mini/tests/xdk_core.sh，更新该文档、AUDIT.md、src/xdk/2x计划总览历史.md 与 xdk/lib 镜像，提交一次。" \
         "结束条件：该包状态 Verified、两道门禁绿、工作区干净。只有红门修不了、必须改变产品方向的决策、破坏性操作才停。"
 }
 

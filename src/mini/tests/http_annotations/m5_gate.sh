@@ -8,7 +8,7 @@ if [ "${ANNOTATION_GATE_CHAIN:-1}" = "1" ]; then
 fi
 "$HERE/run.sh"
 
-python3 - "$ROOT/docs/design/ANNOTATION-PLATFORM-PLAN.md" "$ROOT/docs/design/ANNOTATION-CATALOG.md" <<'PY'
+python3 - "$ROOT/docs/design/annotations/注解平台实施计划.md" "$ROOT/docs/design/annotations/注解目录.md" <<'PY'
 import re, sys
 from pathlib import Path
 plan = Path(sys.argv[1]).read_text(encoding="utf-8")
