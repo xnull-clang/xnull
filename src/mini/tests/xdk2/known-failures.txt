@@ -5,14 +5,15 @@
 并在结尾打印跳过数量，避免红灯长期无人处理。
 
 每修好一个，就从本文件删掉一行；新增失败必须由 CI 真红暴露，不得随手加进来。
+路径一行一个，必须与 `src/mini/tests/xdk2/` 下的相对路径完全一致。
 
 ## 卡死（任务体阻塞后无人唤醒，90s 超时）
 
-- src/mini/tests/xdk2/agent/agent.x
-- src/mini/tests/xdk2/api/api.x
-- src/mini/tests/xdk2/mcp/mcp.x
-- src/mini/tests/xdk2/service/service.x
-- src/mini/tests/xdk2/websocket/websocket.x
+src/mini/tests/xdk2/agent/agent.x
+src/mini/tests/xdk2/api/api.x
+src/mini/tests/xdk2/mcp/mcp.x
+src/mini/tests/xdk2/service/service.x
+src/mini/tests/xdk2/websocket/websocket.x
 
 共同特征：任务组里进入 `accept` / `serve` / `drain` 的阻塞等待后，
 `TaskGroup.close()` 无法完成 join —— 阻塞点轮询 `Context.isCancelled()`，
@@ -20,8 +21,10 @@
 
 ## 结果不一致（进程正常退出，输出不同）
 
-- src/mini/tests/xdk2/crypto/crypto.x
-  crc64 / fnv64 与期望不符（见 `crypto.out` 第 21、24 行），其余摘要一致。
-- src/mini/tests/xdk2/numerics/numerics.x
-- src/mini/tests/xdk2/numerics/transcendental.x
-  BigFloat 超越函数第 5 项返回 false（前 4 项通过），判定与精度阈值有关。
+src/mini/tests/xdk2/crypto/crypto.x
+src/mini/tests/xdk2/numerics/numerics.x
+src/mini/tests/xdk2/numerics/transcendental.x
+
+crypto：`crc64` / `fnv64` 与期望不符（`crypto.out` 第 21、24 行），其余摘要一致。
+transcendental：BigFloat 超越函数第 5 项返回 false（前 4 项通过），疑似精度阈值。
+numerics：与期望输出存在数值差异，待逐行定位。
