@@ -6,7 +6,7 @@ XNULL="$ROOT/src/cli/xnull"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-"$XNULL" --bootstrap --engine=mini build "$HERE/storage.x" -o "$TMP/storage" >"$TMP/build.log" 2>&1
+"$XNULL" --bootstrap --engine=mini build "$HERE/storage.x" -o "$TMP/storage" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 python3 - "$TMP/storage" "$TMP/run.out" <<'PY'
 import subprocess
 import sys

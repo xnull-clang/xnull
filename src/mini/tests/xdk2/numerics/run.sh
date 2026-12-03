@@ -6,7 +6,7 @@ XNULL="$ROOT/src/cli/xnull"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-"$XNULL" --bootstrap --engine=mini build "$HERE/numerics.x" -o "$TMP/numerics" >"$TMP/build.log" 2>&1
+"$XNULL" --bootstrap --engine=mini build "$HERE/numerics.x" -o "$TMP/numerics" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 python3 - "$TMP/numerics" "$TMP/run.out" <<'PY'
 import subprocess
 import sys
@@ -20,7 +20,7 @@ PY
 diff -u "$HERE/numerics.out" "$TMP/run.out"
 echo "numerics: PASS"
 
-"$XNULL" --bootstrap --engine=mini build "$HERE/transcendental.x" -o "$TMP/transcendental" >"$TMP/build2.log" 2>&1
+"$XNULL" --bootstrap --engine=mini build "$HERE/transcendental.x" -o "$TMP/transcendental" >"$TMP/build2.log" 2>&1 || { cat "$TMP/build2.log" >&2; exit 1; }
 python3 - "$TMP/transcendental" "$TMP/transcendental.out" <<'PY'
 import subprocess
 import sys

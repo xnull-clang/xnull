@@ -10,7 +10,7 @@ python3 "$PLATFORM" generate --entry "$HERE/app.x" --xdk-root "$ROOT/src/xdk" \
     --manifest "$HERE/extension.manifest.json" --generated-dir "$TMP/generated"
 diff -u "$HERE/generated/ExtensionGenerated.x" "$TMP/generated/ExtensionGenerated.x"
 
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$HERE/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$HERE/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/run" >"$TMP/run.out"
 diff -u "$HERE/run.out" "$TMP/run.out"
 

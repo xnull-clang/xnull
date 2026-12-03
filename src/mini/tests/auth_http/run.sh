@@ -11,7 +11,7 @@ diff -u "$HERE/generated/AuthGenerated.x" "$TMP/generated/AuthGenerated.x"
 mkdir -p "$TMP/project/generated"
 cp "$HERE/run.x" "$TMP/project/run.x"
 cp "$TMP/generated/AuthGenerated.x" "$TMP/project/generated/AuthGenerated.x"
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/run" >"$TMP/run.out"
 diff -u "$HERE/run.out" "$TMP/run.out"
 python3 "$PLATFORM" check --entry "$HERE/app.x" --xdk-root "$ROOT/src/xdk" \

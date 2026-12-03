@@ -6,7 +6,7 @@ XNULL="$ROOT/src/cli/xnull"
 TMP=$(mktemp -d "$HERE/.run.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 
-"$XNULL" --bootstrap --engine=mini build "$HERE/type_is.x" -o "$TMP/type_is" >"$TMP/build.log" 2>&1
+"$XNULL" --bootstrap --engine=mini build "$HERE/type_is.x" -o "$TMP/type_is" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/type_is" >"$TMP/out"
 diff -u "$HERE/type_is.out" "$TMP/out"
 

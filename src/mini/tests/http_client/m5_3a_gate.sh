@@ -14,8 +14,7 @@ trap cleanup EXIT INT TERM
 
 # Compile before starting the fixture so the client binary is stable and the
 # server lifetime is only used for the request phase.
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$HERE/client.x" -o "$TMP/client" >"$TMP/build.log" 2>&1
-
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$HERE/client.x" -o "$TMP/client" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 python3 "$HERE/server_fixture.py" "$TMP/port" 4 >"$TMP/server.log" 2>&1 &
 SERVER=$!
 i=0

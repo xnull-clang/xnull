@@ -13,8 +13,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # C-0101: build before starting the network fixture.
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$HERE/server.x" -o "$TMP/server" >"$TMP/build.log" 2>&1
-
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$HERE/server.x" -o "$TMP/server" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 PORT=$(python3 - <<'PY'
 import socket
 s = socket.socket()

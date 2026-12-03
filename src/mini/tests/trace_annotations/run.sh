@@ -20,7 +20,7 @@ grep -q 'span.end()' "$TMP/generated/TraceGenerated.x"
 mkdir -p "$TMP/project/generated"
 cp "$HERE/run.x" "$TMP/project/run.x"
 cp "$TMP/generated/TraceGenerated.x" "$TMP/project/generated/TraceGenerated.x"
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/run" >"$TMP/run.out"
 diff -u "$HERE/run.out" "$TMP/run.out"
 

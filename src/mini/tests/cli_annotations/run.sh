@@ -31,7 +31,7 @@ mkdir -p "$TMP/project/generated"
 cp "$HERE/run.x" "$TMP/project/run.x"
 cp "$TMP/models.x" "$TMP/project/models.x"
 cp "$TMP/generated/CliGenerated.x" "$TMP/project/generated/CliGenerated.x"
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/run" >"$TMP/run.out"
 diff -u "$HERE/run.out" "$TMP/run.out"
 
@@ -39,7 +39,7 @@ mkdir -p "$TMP/use/generated"
 cp "$HERE/use_cli.x" "$TMP/use/use_cli.x"
 cp "$TMP/models.x" "$TMP/use/models.x"
 cp "$TMP/generated/CliGenerated.x" "$TMP/use/generated/CliGenerated.x"
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/use/use_cli.x" -o "$TMP/use_cli" >"$TMP/use_build.log" 2>&1
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/use/use_cli.x" -o "$TMP/use_cli" >"$TMP/use_build.log" 2>&1 || { cat "$TMP/use_build.log" >&2; exit 1; }
 "$TMP/use_cli" >"$TMP/use.out"
 diff -u "$HERE/use_cli.out" "$TMP/use.out"
 

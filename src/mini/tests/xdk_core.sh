@@ -21,7 +21,11 @@ if ! diff -u "$HERE/xdk_core.out" "$TMP"; then
     exit 1
 fi
 
-"$XNULL" --bootstrap --engine=mini build "$HERE/xdk_io_2x.x" -o "$TMP.io" >"$TMP.io.build" 2>&1
+if ! "$XNULL" --bootstrap --engine=mini build "$HERE/xdk_io_2x.x" -o "$TMP.io" >"$TMP.io.build" 2>&1; then
+    # 构建失败必须可见：原先直接吞进临时文件，CI 上只剩一个静默的 exit 1。
+    cat "$TMP.io.build" >&2
+    exit 1
+fi
 if ! "$TMP.io" >"$TMP.io.out" 2>"$TMP.io.err"; then
     cat "$TMP.io.err" >&2
     exit 1

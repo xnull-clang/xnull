@@ -6,7 +6,7 @@ XNULL="$ROOT/src/cli/xnull"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-"$XNULL" --bootstrap --engine=mini build "$HERE/generic_lambda.x" -o "$TMP/run" >"$TMP/build.log" 2>&1
+"$XNULL" --bootstrap --engine=mini build "$HERE/generic_lambda.x" -o "$TMP/run" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/run" >"$TMP/run.out"
 diff -u "$HERE/generic_lambda.out" "$TMP/run.out"
 

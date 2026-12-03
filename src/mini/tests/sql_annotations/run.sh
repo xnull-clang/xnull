@@ -18,7 +18,7 @@ mkdir -p "$TMP/project/generated"
 cp "$HERE/run.x" "$TMP/project/run.x"
 cp "$MEMORY" "$TMP/project/MemoryFixture.x"
 cp "$TMP/generated/SqlGenerated.x" "$TMP/project/generated/SqlGenerated.x"
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/project/run.x" -o "$TMP/run" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 "$TMP/run" >"$TMP/run.out"
 diff -u "$HERE/run.out" "$TMP/run.out"
 
@@ -26,8 +26,7 @@ mkdir -p "$TMP/standalone"
 cp "$TMP/generated/SqlGenerated.x" "$TMP/standalone/SqlGenerated.x"
 printf 'package app.sql\nclass UserRow {\n    Long id\n    String name\n    Bool active\n    Double score\n    UserRow(Long id, String name, Bool active, Double score) {\n        self.id = id\n        self.name = name\n        self.active = active\n        self.score = score\n    }\n}\n' >"$TMP/standalone/UserRow.x"
 printf 'package app.sql\nstatic Int main() { return 0 }\n' >"$TMP/standalone/check.x"
-"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/standalone/check.x" -o "$TMP/standalone/check" >"$TMP/standalone/build.log" 2>&1
-
+"$ROOT/src/cli/xnull" --bootstrap --engine=mini build "$TMP/standalone/check.x" -o "$TMP/standalone/check" >"$TMP/standalone/build.log" 2>&1 || { cat "$TMP/standalone/build.log" >&2; exit 1; }
 python3 "$PLATFORM" check --entry "$HERE/app.x" --xdk-root "$ROOT/src/xdk" \
     --manifest "$HERE/sql.manifest.json" --generated-dir "$HERE/generated" >/dev/null
 

@@ -5,7 +5,7 @@ ROOT=$(git -C "$HERE" rev-parse --show-toplevel)
 XNULL="$ROOT/src/cli/xnull"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-"$XNULL" --bootstrap --engine=mini build "$HERE/embedded.x" -o "$TMP/embedded" >"$TMP/build.log" 2>&1
+"$XNULL" --bootstrap --engine=mini build "$HERE/embedded.x" -o "$TMP/embedded" >"$TMP/build.log" 2>&1 || { cat "$TMP/build.log" >&2; exit 1; }
 python3 - "$TMP/embedded" "$TMP/run.out" <<'PY'
 import subprocess, sys
 try:
