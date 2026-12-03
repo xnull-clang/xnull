@@ -10531,7 +10531,7 @@ class CGen {
     Bool intLiteralFits32(String text) {
         if text.length() < 10 { return true }
         if text.length() > 10 { return false }
-        return text.substring(0, 1) == "1"
+        return text <= "2147483647"
     }
 
     // 仅当字面量里真的有 \0（规范化后为 \000）时才用长度构造，
@@ -10682,8 +10682,15 @@ class CGen {
             if n.text == "-" && (self.typeOf(n.kids.get(0)) == "Int128" || wideLiteral) {
                 return "-(" + operand + ")"
             }
-            if self.typeOf(n.kids.get(0)) == "Int" && n.text == "-" {
+            // Int 语义是 32 位回绕，但字面量本身超出 32 位范围时不能回绕：
+            // 否则 `-3750763034362895579 as Long` 会被截成 int32（fnv64 的
+            // offset basis、crc64 的生成多项式都因此算错）。
+            Bool literalExceedsInt = n.kids.get(0).kind == "Int" && !self.intLiteralFits32(n.kids.get(0).text)
+            if self.typeOf(n.kids.get(0)) == "Int" && n.text == "-" && !literalExceedsInt {
                 return "xn_int_wrap(-(" + operand + "))"
+            }
+            if self.typeOf(n.kids.get(0)) == "Int" && n.text == "-" {
+                return "-(" + operand + ")"
             }
             return "(" + n.text + operand + ")"
         }
