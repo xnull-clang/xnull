@@ -1,4 +1,5 @@
 # XDK API 面总览（旧版广度稿）
+> 状态：历史：被 CAPABILITY.md 取代，能力面见 docs/STATUS.md
 
 > **2.x 状态**：本文件是旧版 API 广度稿，不是实现依据。包名以 [`PACKAGE-MAP.md`](PACKAGE-MAP.md) 为准；类型签名以逐类型合同为准；已知冲突见 [`DESIGN-CONSISTENCY.md`](DESIGN-CONSISTENCY.md)。`xdk.utils.*` 是旧写法，2.x 包名是 `xdk.codec`、`xdk.crypto` 等；本文件将按合同重新生成，不再手写。
 

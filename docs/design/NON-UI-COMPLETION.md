@@ -1,4 +1,5 @@
 # 非 UI 能力补齐计划
+> 状态：历史：早期补齐计划，进度见 docs/STATUS.md
 
 > **历史记录**：本文件记录 2026-11-21 的非 UI 补齐批次，已由 [`ARCHITECTURE.md`](ARCHITECTURE.md) 与 [`PACKAGE-MAP.md`](PACKAGE-MAP.md) 取代。UI/desktop 在 2.x 中已移除，不是“暂缓”。
 

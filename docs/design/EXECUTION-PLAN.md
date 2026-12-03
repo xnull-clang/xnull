@@ -1,4 +1,5 @@
 # XDK 2.x 执行计划（Coding-Ready）
+> 状态：历史：批次派工模板已废，进度见 docs/STATUS.md
 
 | 项 | 值 |
 | --- | --- |
