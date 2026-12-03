@@ -1,0 +1,24 @@
+# XNull 仓库行尾规范：源码与脚本一律 LF，避免 Windows 检出把 .sh 变成 CRLF。
+* text=auto eol=lf
+
+*.sh        text eol=lf
+*.x         text eol=lf
+*.xfb       text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.md        text eol=lf
+*.py        text eol=lf
+*.yml       text eol=lf
+*.toml      text eol=lf
+*.json      text eol=lf
+src/cli/xnull          text eol=lf
+src/toolchain/xnull-build.sh text eol=lf
+
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.webp      binary
+*.ico       binary
+*.pdf       binary
+*.a         binary

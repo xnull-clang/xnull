@@ -1,0 +1,88 @@
+name: ci
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  schedule:
+    - cron: "0 18 * * *"   # 02:00 Asia/Shanghai daily
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 快速门禁：编译 → 冒烟 → 核心语言与 T0 包场景，PR 必过。
+  gate:
+    name: gate (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential zlib1g-dev python3
+
+      - name: Show toolchain
+        run: |
+          cc --version | head -1
+          python3 --version
+
+      - name: Self-host build
+        run: sh src/mini/build.sh
+
+      - name: Smoke (run example)
+        run: ./src/cli/xnull run src/examples/hello.x
+
+      - name: Language and core gates
+        run: |
+          set -e
+          for t in lex parser sema codegen class flow array containers result defer \
+                   check ffi resources object_list generics ref m6_4 m7_sys m8 xdk_core; do
+            echo "== $t"
+            ./src/mini/tests/$t.sh
+          done
+
+      - name: XDK surface gate
+        run: ./src/mini/tests/xdk.sh
+
+      - name: Doc gates
+        run: |
+          python3 src/toolchain/check_doc_naming.py docs/design
+          python3 src/toolchain/check_links.py docs/design
+          python3 src/toolchain/check_annotation_surface.py docs/design
+          python3 src/toolchain/check_error_codes.py
+          python3 src/toolchain/check_layers.py
+          git diff --check
+
+  # 全量场景（xdk2 单机约 700–900 s），夜间跑，不阻塞 PR。
+  xdk2-nightly:
+    name: xdk2 (nightly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential zlib1g-dev python3
+      - name: Self-host build
+        run: sh src/mini/build.sh
+      - name: xdk2 scenarios
+        run: ./src/mini/tests/xdk2.sh
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xdk2-logs
+          path: |
+            **/*.log
+            **/mini.self.err
+          if-no-files-found: ignore

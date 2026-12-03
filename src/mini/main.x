@@ -10717,7 +10717,9 @@ class CGen {
             String a = self.expr(n.kids.get(0))
             String b = self.expr(n.kids.get(1))
             if n.text == "+" && lt == "String" && rt == "String" {
-                return "xn_concat(" + a + ", " + b + ")"
+                String t1 = self.temp()
+                String t2 = self.temp()
+                return "({ rt_string *" + t1 + " = " + a + "; rt_string *" + t2 + " = " + b + "; xn_concat(" + t1 + ", " + t2 + "); })"
             }
             if lt == "String" && rt == "String" {
                 if n.text == "==" {
@@ -12198,33 +12200,36 @@ class CGen {
         self.emit("")
     }
 
-    Void genClass(AstNode cls) {
+    Void genClass(AstNode cls, Bool declOnly) {
         String cn = cls.text
         AstNode dinit = self.deinitOf(cls)
-        if dinit.kind != "None" {
-            self.emit("static void xn_Cls_" + cn + "_deinit(void *payload);")
-        }
-        self.emit("struct xn_Cls_" + cn + " {")
-        self.emit("  rt_header hdr;")
-        Int i = 0
-        while i < cls.kids.length() {
-            AstNode k = cls.kids.get(i)
-            if k.kind == "Field" {
-                List<String> parts = k.text.split(" ")
-                if parts.length() >= 2 {
-                    self.emit("  " + self.ctype(parts.get(0)) + " " + parts.get(1) + ";")
-                }
+        if declOnly {
+            if dinit.kind != "None" {
+                self.emit("static void xn_Cls_" + cn + "_deinit(void *payload);")
             }
-            i = i + 1
+            self.emit("struct xn_Cls_" + cn + " {")
+            self.emit("  rt_header hdr;")
+            Int i = 0
+            while i < cls.kids.length() {
+                AstNode k = cls.kids.get(i)
+                if k.kind == "Field" {
+                    List<String> parts = k.text.split(" ")
+                    if parts.length() >= 2 {
+                        self.emit("  " + self.ctype(parts.get(0)) + " " + parts.get(1) + ";")
+                    }
+                }
+                i = i + 1
+            }
+            self.emit("};")
+            self.emit("")
+            String deinitPtr = "NULL"
+            if dinit.kind != "None" {
+                deinitPtr = "xn_Cls_" + cn + "_deinit"
+            }
+            self.emit("static const rt_type RT_TYPE_XN_" + cn + " = { \"" + cn + "\", sizeof(xn_Cls_" + cn + "), " + deinitPtr + ", NULL };")
+            self.emit("")
+            return
         }
-        self.emit("};")
-        self.emit("")
-        String deinitPtr = "NULL"
-        if dinit.kind != "None" {
-            deinitPtr = "xn_Cls_" + cn + "_deinit"
-        }
-        self.emit("static const rt_type RT_TYPE_XN_" + cn + " = { \"" + cn + "\", sizeof(xn_Cls_" + cn + "), " + deinitPtr + ", NULL };")
-        self.emit("")
         List<AstNode> ctors = self.ctorsOf(cls)
         if ctors.length() == 0 {
             ctors.push(new AstNode("None", "", cls.line, cls.col))
@@ -12257,7 +12262,7 @@ class CGen {
             self.emit("  xn_Cls_" + cn + " *xn_obj = (xn_Cls_" + cn + " *)rt_gc_new(&RT_TYPE_XN_" + cn + ");")
             self.emit("  memset((char *)xn_obj + sizeof(rt_header), 0, sizeof(xn_Cls_" + cn + ") - sizeof(rt_header));")
             self.curClass = cn
-            i = 0
+            Int i = 0
             while i < cls.kids.length() {
                 AstNode k = cls.kids.get(i)
                 if k.kind == "Field" {
@@ -12317,7 +12322,7 @@ class CGen {
             self.emit("")
             ctorIndex = ctorIndex + 1
         }
-        i = 0
+        Int i = 0
         while i < cls.kids.length() {
             AstNode k = cls.kids.get(i)
             if k.kind == "Method" {
@@ -13347,7 +13352,15 @@ class CGen {
                 }
             }
             if (n.kind == "Class" || n.kind == "Struct" || (n.kind == "Enum" && self.isDataEnum(n.text))) && !hasTypeParams(n) {
-                self.genClass(n)
+                self.genClass(n, true)
+            }
+            i = i + 1
+        }
+        i = 0
+        while i < self.program.kids.length() && !self.hasError() {
+            AstNode n = self.program.kids.get(i)
+            if (n.kind == "Class" || n.kind == "Struct" || (n.kind == "Enum" && self.isDataEnum(n.text))) && !hasTypeParams(n) {
+                self.genClass(n, false)
             }
             i = i + 1
         }

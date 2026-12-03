@@ -31,6 +31,8 @@
 #include <pthread.h>
 
 #ifdef __linux__
+#include <sys/sysinfo.h>
+#include <sys/statvfs.h>
 #include <fcntl.h>
 #include <sys/random.h>
 #endif

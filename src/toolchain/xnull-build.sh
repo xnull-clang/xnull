@@ -135,9 +135,10 @@ cc_link() {
   local srcs=()
   local s
   for s in "${RUNTIME_SRCS[@]}"; do srcs+=("$RUNTIME/$s"); done
-  if ! cc -std=c11 -O2 -pthread -I "$RUNTIME" -o "$out" "$cfile" "${srcs[@]}" "$res" -lz 2> "${out}.cc.log"; then
-    sed -n 1,12p "${out}.cc.log" >&2
-    fail "cc link failed: $cfile"
+  if ! cc -D_GNU_SOURCE -std=gnu11 -Werror=implicit-function-declaration -O2 -pthread -I "$RUNTIME" -o "$out" "$cfile" "${srcs[@]}" "$res" -lz -lm 2> "${out}.cc.log"; then
+    sed -n 1,20p "${out}.cc.log" >&2
+    echo "xnull-build: cc link failed: $cfile (log: ${out}.cc.log)" >&2
+    return 1
   fi
 }
 
@@ -217,6 +218,7 @@ cmd_run() {
   write_empty_res "$base.res.c"
   if ! cc_link "$base.c" "$base" "$base.res.c" > "$so" 2> "$se"; then
     [ "$json" = 1 ] && json_build 1 "$entry" "" 1 "$se" "$se"
+    cat "$se" >&2
     return 1
   fi
   "$base" ${extra[@]+"${extra[@]}"} > "$so" 2> "$se"
