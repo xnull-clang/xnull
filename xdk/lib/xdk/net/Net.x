@@ -491,6 +491,10 @@ class TcpStream implements ByteStream {
 
     Void close() {
         if self._open {
+            // 先 shutdown 再 close：Linux 上若同进程另一个线程正阻塞在这个 fd
+            // 的 recv 上，close() 不会释放 socket、也不会给对端发 FIN，
+            // 对端 recv 会永久阻塞（Server.close() 关会话后客户端永不退出）。
+            socketShutdownRaw(self._handle)
             socketCloseRaw(self._handle)
             self._open = false
             self._readClosed = true

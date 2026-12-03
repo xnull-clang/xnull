@@ -7,26 +7,23 @@
 每修好一个，就从本文件删掉一行；新增失败必须由 CI 真红暴露，不得随手加进来。
 路径一行一个，必须与 `src/mini/tests/xdk2/` 下的相对路径完全一致。
 
+## 当前已知失败
+
+（无。2026-12-03 清零。）
+
 ## 已修复（2026-12-03，从此清单移除）
 
 - `agent` / `api` / `mcp` / `websocket`：`HttpServer.close()`、`TcpListener.close()`
   只 `close(fd)`，Linux 上不会唤醒阻塞在 `accept()` 的线程，导致 `close(); task.join()` 自锁。
   改为先 `listenerShutdownRaw()`（`shutdown(SHUT_RDWR)`）再 `close`，四个场景恢复 PASS。
+- `service`：`strace` 显示前两个用例收发正常，卡在 `service-drop`：`Server.close()`
+  已 `close(fd 4)` 但客户端 `recvfrom(5)` 永不返回。根因是 Linux 上另一个线程正阻塞在
+  同一 fd 的 `recv` 时，`close()` 不会释放 socket、也不发 FIN，对端收不到 EOF。
+  `TcpStream.close()` 改为先 `socketShutdownRaw()`（`shutdown(SHUT_RDWR)`）再 `socketCloseRaw()`。
+  回归：`service` 输出与 golden 逐字节一致（53 行），`http` / `net` / `websocket` 同时 PASS。
 - `crypto` / `numerics` / `numerics/transcendental`：codegen 对负号后的 **64 位整数字面量**
   仍套 `xn_int_wrap`（`(int64_t)(int32_t)value`），把 `-3750763034362895579 as Long`
   （fnv64 offset basis）与 `-3932672073523589310 as Long`（crc64 生成多项式）截成 32 位，
   导致 `crc64` / `fnv64` 高位全错、BigFloat 阈值比较失真。
   修法见 `src/mini/main.x`：字面量超出 Int32 范围时不再回绕；同时修正
   `intLiteralFits32()`（原先 10 位数字只看首位是否 `1`，`2147483647` 被误判为溢出）。
-
-## 卡死（任务体阻塞后无人唤醒，300s 超时）
-
-src/mini/tests/xdk2/service/service.x
-
-service 的失败形态与其他四个不同：双方都停在 `socket_recv` 上——
-客户端 `Client.connect` 在 `onOpen` 里 `session.send("hello")` 之后等回包，
-服务端 `Server.serve` 在 `onMessage` 里 `session.send(echo)` 之后继续 `receive`。
-栈证据：客户端线程 `xn_Cls_Client_connect → Session_receive → Connection_read → recv`，
-服务端线程 `xn_Cls_Server_serve → Session_receive → Connection_read → recv`。
-下一步：核对 `Connection.write` 是否真正 flush 到 `send()`，以及 `Session.send`
-在服务端会话上的 fd 是否与 accept 出来的 client socket 一致。
