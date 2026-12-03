@@ -299,7 +299,7 @@ AnnotationValue? name = set.first("app.Marker")?.valueOrNull("name")
 - 2026-11-22：`AnnotationTarget` 对齐为 11 目标（含 `Deinit` 与元注解目标 `Annotation`），并补 `AnnotationInfo` 规范名、`AnnotationElement` 视图和 `AnnotationRegistry.targetKey`。
 - 2026-11-22：B2.3 定义 Runtime 注册表 v1 与生成入口；B2-fix 统一 `annotation:` 目标键、枚举不可为 null、Float 作为 Double 别名。
 - 2026-11-22：S2 注解收口：跨包注解 use 预解析（`11298b82`）、`Deinit` 声明与 GC 钩子（`20f82bf5`）、`TypeUse` 前置语法与注册表（`ab7e2a47`）；11 个目标均有合法挂载点。
-- 2026-11-22：S2 升到 3.6.0，并由 S3 1.0.0 接管完整注解语义：元注解强制、构建期处理器/生成与 `Runtime` 静态 Registry；`ANNOTATION-CATALOG.md`/`ANNOTATION-ADOPTION.md` 建立 93 条注解目录与 75 包采用矩阵；领域注解均为 planned。
+- 2026-11-22：S2 升到 3.6.0，并由 S3 1.0.0 接管完整注解语义：元注解强制、构建期处理器/生成与 `Runtime` 静态 Registry；`ANNOTATION-CATALOG.md`/`ANNOTATION-ADOPTION.md` 建立 93 条注解目录与 76 包采用矩阵；领域注解均为 planned。
 
 ---
 
@@ -323,4 +323,4 @@ AnnotationValue? name = set.first("app.Marker")?.valueOrNull("name")
 
 规则：注解是编译期契约/生成入口；处理器显式启用、沙箱、确定性、失败原子；运行时只读生成的 `AnnotationRegistry`，无反射/扫描/动态代理。
 
-完整声明与 75 包矩阵见 [`ANNOTATION-ADOPTION.md`](../ANNOTATION-ADOPTION.md)、逐条状态见 [`ANNOTATION-CATALOG.md`](../ANNOTATION-CATALOG.md)。
+完整声明与 76 包矩阵见 [`ANNOTATION-ADOPTION.md`](../ANNOTATION-ADOPTION.md)、逐条状态见 [`ANNOTATION-CATALOG.md`](../ANNOTATION-CATALOG.md)。

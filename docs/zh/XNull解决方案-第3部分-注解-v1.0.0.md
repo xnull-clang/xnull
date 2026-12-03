@@ -508,14 +508,14 @@ class ServerOptions {
 | 更适合显式 API | `@Retryable`、`@Cacheable`、`@CacheEvict`、`@Metered`、`@Traced`、`@Audited` | 它们改变控制流/包装；显式包装器更易测试和推理 |
 | 延后 | 依赖未实现包或运行时设施的注解 | 尚无处理器、生成物或场景 |
 
-完整的 93 条目录和 75 包采用矩阵维护在：
+完整的 93 条目录和 76 包采用矩阵维护在：
 
 - [`design/ANNOTATION-CATALOG.md`](../design/ANNOTATION-CATALOG.md)
 - [`design/ANNOTATION-ADOPTION.md`](../design/ANNOTATION-ADOPTION.md)
 
 本方案定义模型；目录定义每个注解的精确字段和状态；采用矩阵定义每个包的预期用法。
 
-### 6.3 75 包分析
+### 6.3 76 包分析
 
 75 个包/包组分为四类采用方式：
 
@@ -876,7 +876,7 @@ class Jobs {
 - 第 2 部分 §12 仍是对象模型语法摘要；完整模型指向本文件。
 - `ANNOTATION-SYSTEM.md` 是设计/实现概览；规范性注解语义必须服从本方案。
 - `ANNOTATION-CATALOG.md` 是逐注解目录；模型和状态词汇必须服从本方案。
-- `ANNOTATION-ADOPTION.md` 是 75 包采用矩阵；处理器架构和状态规则必须服从本方案。
+- `ANNOTATION-ADOPTION.md` 是 76 包采用矩阵；处理器架构和状态规则必须服从本方案。
 - `ANNOTATION-PLAN.md` 是实施计划；可以描述工作项，但不得重新定义注解语义。
 - 冲突时，注解语义以本方案为准；对象模型语法以第 2 部分为准；构建/工具链机制以第 8 部分为准。
 
@@ -915,7 +915,7 @@ class Jobs {
 | `AN0100`–`AN0199` | 工具链/处理器调度 | 清单、阶段、生成、注册表管线 |
 | `AN1000`–`AN1999` | 领域包 | 包专用注解诊断 |
 
-## 附录 B：75 包采用矩阵
+## 附录 B：76 包采用矩阵
 
 矩阵维护在 [`design/ANNOTATION-ADOPTION.md`](../design/ANNOTATION-ADOPTION.md)。共 75 行：1 个 annotations 包 + 15 core + 9 network + 17 platform + 24 utils + 9 solutions。每行记录声明注解、消费注解、处理器、生成物、具体类型/成员落点和状态。
 

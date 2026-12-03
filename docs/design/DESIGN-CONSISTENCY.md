@@ -28,7 +28,7 @@
 | --- | --- | --- | --- | --- | --- |
 | S1 | `xdk.core.*` / `xdk.utils.*` 被当成包名 | docs 335 处使用；源码真实包名是 `xdk.errors`、`xdk.log` 等 | 2.x 包名去前缀：`xdk.errors`、`xdk.codec`；`xdk.core`/`xdk.utils` 只作层名 | 全量设计文档 + `PACKAGE-MAP.md` | 回写 |
 | S2 | `xdk.execution` 不存在 | docs 使用；源码是 `xdk.tasks`/`xdk.sync` 内建 | 2.x 统一 `xdk.execution`；`tasks`/`sync` 仅 1.x 兼容 | 全量设计文档 + `src/xdk/PLAN.md` | 回写 |
-| S3 | 包数 14 / 15 / 16 三种口径 | 1.x 14 公开包；2.x core 15（含 execution）；旧 API-SURFACE 含 tasks/sync | 1.x=14 公开包；2.x core=15 包（runtime+execution+13）；总 75 包/698 类型 | `COVERAGE.md`、`PACKAGE-MAP.md`、`API-SURFACE.md` | P0 冻结 |
+| S3 | 包数 14 / 15 / 16 三种口径 | 1.x 14 公开包；2.x core 15（含 execution）；旧 API-SURFACE 含 tasks/sync | 1.x=14 公开包；2.x core=15 包（runtime+execution+13）；总 76 包/704 类型 | `COVERAGE.md`、`PACKAGE-MAP.md`、`API-SURFACE.md` | P0 冻结 |
 | S4 | desktop/UI 残留 | 15 个文件已删；`OsInfo` 字段已改名 `session`；平台/边界文档无 UI 成员/方法引用 | 2.x 永久移除 desktop/UI；`OsInfo.session` 仅作为 OS 会话字符串，不是 UI 服务 | `platform/os/OsCapability.md`、`platform/os/README.md`、`platform/README.md`、`core/PLATFORM-BOUNDARY.md` | 已清理（B4 UI scope） |
 | S5 | `xdk.net.service` 层级 | 包名是 network，但计数在 solutions | 归 L5 网络层；L5=9/125，L8=9/122，总数不变 | `PACKAGE-MAP.md`、`COVERAGE.md`、`solutions/README.md` | P0 冻结 |
 | S6 | `xdk.reflect` 是否算反射 | 名字像运行时反射；实际只读类型元数据 | 保留 `xdk.reflect`；只读解析/成员查询，不做动态调用/构造/类加载；注解查询只走 `AnnotationRegistry` | `utils/reflect/README.md`、`ANNOTATION-SYSTEM.md` | P0 冻结 |
@@ -74,7 +74,7 @@
 | A7 | 处理器阶段/轮次 | 文档有 Resolve/Validate/Generate/Finalize，但调度器未实现 | 多轮固定点、失败原子、显式启用、确定性输出；P1.6 实现 | `ANNOTATION-SYSTEM.md` | 合同已冻结 |
 | A8 | 运行时注册表格式 | 已实现 v1 静态表 | 版本号、排序、目标索引、重复项保留规则冻结；运行时只读 | `annotations/AnnotationRegistry.md`、`ANNOTATION-SYSTEM.md` | 已关闭（B2.3） |
 | A11 | 注解名与同包类型同名 | 早期矩阵出现 `@Command`/`@HttpMethod`/`@JwtHeader`/`@SerialPort`/`@Test`/`@Retry`/`@CircuitBreaker`/`@Timeout`/`@Receiver`/`@Processor`/`@WebSocketHandler`/`@Model`/`@AgentPipeline` 等冲突 | 注解名必须避开同包类型；改名为 `@CliCommand`/`@HttpRoute`（含 method 字段）/`@JwtHeaderField`/`@SerialBinding`/`@TestCase`/`@Retryable`/`@CircuitBreakerPolicy`/`@TimeoutPolicy`/`@AgentReceiver`/`@AgentProcessor`/`@WsHandler`/`@ModelSpec`/`@PipelineSpec` | `ANNOTATION-CATALOG.md`、各包 README | 已冻结（2026-11-22） |
-| A12 | 注解只用表、不进类型设计 | 早期采用只在 README 加矩阵，类型合同无注解 | 75 包 README 必须有声明/消费/处理器/生成物/具体落点；值类型与领域类型在类型合同标注 | `ANNOTATION-ADOPTION.md`、各包 README | 执行中 |
+| A12 | 注解只用表、不进类型设计 | 早期采用只在 README 加矩阵，类型合同无注解 | 76 包 README 必须有声明/消费/处理器/生成物/具体落点；值类型与领域类型在类型合同标注 | `ANNOTATION-ADOPTION.md`、各包 README | 执行中 |
 
 ---
 
@@ -205,7 +205,7 @@
 
 1. 全量 `xdk.core.*` / `xdk.utils.*` 包名归一（见 S1/S2）。
 2. `platform/os/OsCapability.md` 删除 desktop 成员；`platform/os/README.md`、`platform/os/host/README.md`、`platform/README.md`、`core/PLATFORM-BOUNDARY.md`、`core/README.md`、`core/OVERVIEW.md` 清理 desktop 引用。
-3. `COVERAGE.md` 改为 75/698，按 L0–L8 重新分组；`net.service` 从 solutions 移到 network。
+3. `COVERAGE.md` 计数已改为 76/704（2026-12-03），待按 L0–L8 重新分组；`net.service` 从 solutions 移到 network。
 4. `README.md` 增加 ARCHITECTURE/PACKAGE-MAP/DESIGN-CONSISTENCY/LEGACY-1.0；更新权威顺序与计数。
 5. `API-SURFACE.md`、`utils/API-SURFACE.md` 加“旧版广度稿/按合同生成”横幅；旧名不删，但不得作为实现依据。
 6. `ANNOTATION-PLAN.md` 修正 7/11 目标、`@Repeatable`、`@Override`、`@MustUse`、诊断码、阶段。

@@ -1,6 +1,6 @@
 # XDK 能力覆盖审计
 
-> **已被 [`IMPLEMENTATION-STATUS.md`](IMPLEMENTATION-STATUS.md) 校正**：本文件的 75/698 与“L4–L8 未实现”是 2026-11-22 口径；当前为 76/704、23 包 implemented。保留本文件作为当时的能力覆盖对照。
+> **已被 [`IMPLEMENTATION-STATUS.md`](IMPLEMENTATION-STATUS.md) 校正**：本文件的 76/704 与“L4–L8 未实现”是 2026-11-22 口径；当前为 76/704、23 包 implemented。保留本文件作为当时的能力覆盖对照。
 
 | 项 | 值 |
 | --- | --- |
@@ -27,7 +27,7 @@
 | L6 platform/compute | 17 | 93 | 非 UI 部分设计完成；desktop 已移除 | 未实现 |
 | L7 application services | 12 | 82 | 设计完成 | 未实现 |
 | L8 solutions | 9 | 122 | 设计完成 | 未实现 |
-| **总计** | **75 包/组** | **698** | | |
+| **总计** | **76 包/组** | **698** | | |
 
 说明：
 
@@ -38,7 +38,7 @@
 - L8 的 9 包是 `embedded/accel/db/ml/agent/api/numerics/jsonrpc/mcp`；`xdk.cli` 增强计入 core。
 - annotations 独立 1 包，含 14 个元模型/元注解/处理器合同类型；逻辑上先于 core 的 `errors`。
 - desktop 移除后：os 66→52，platform 107→93，总类型 712→698，包 76→75。
-- 合计 **75 包/组 / 698 类型**；1.x 的 25 篇 legacy 文档另计，见 `LEGACY-1.0.md`。
+- 合计 **76 包/组 / 704 类型**；1.x 的 25 篇 legacy 文档另计，见 `LEGACY-1.0.md`。
 
 ---
 
@@ -201,7 +201,7 @@ L5 network/data: 9 包 / 125 类型
 L6 platform/compute: 17 包/子包 / 93 类型
 L7 application services: 12 包 / 82 类型
 L8 solutions: 9 包/组 / 122 类型
-总计: 75 包/组 / 698 类型文档
+总计: 76 包/组 / 704 类型文档
 ```
 
 本审计只判断“设计与包覆盖”，不代表实现、场景或性能验证。

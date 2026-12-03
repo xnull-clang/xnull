@@ -11,7 +11,7 @@
 
 > 本文件回答“docs/design 的设计是否全部做完”，不复制逐类型合同。
 > 逐批剩余与质量缺口见 [`2X-REMAINING.md`](2X-REMAINING.md)。
-> `COVERAGE.md`/`PACKAGE-MAP.md` 仍写 75/698，是旧口径；以本文件与 tsv 为准。
+> 包/类型计数以 `src/xdk/xdk2-packages.tsv` 为唯一权威（76 包 / 704 类型）；文档不再各自复述数字，`src/toolchain/check_doc_counts.py` 在 CI 中守住这条线。
 
 ---
 
@@ -158,18 +158,19 @@ L8 solutions 里程碑已关闭：**10/10 包 implemented**；`xdk.accel`/`xdk.e
 
 ---
 
-## 8. 文档漂移（需同步）
+## 8. 文档同步状态（2026-12-03）
 
-| 文档 | 漂移 |
+包/类型计数已按 `xdk2-packages.tsv` 统一为 76 包 / 704 类型（implemented 50、design 12、1.x 14），
+全库 89 篇文档批量改齐；后续由 `check_doc_counts.py` 在 CI 拦截旧口径回潮。
+
+| 文档 | 现状 |
 | --- | --- |
-| `COVERAGE.md` | 仍写 75/698，且“L4/L5/L6/L7/L8 未实现”已被部分推翻 |
-| `PACKAGE-MAP.md` | 75/698，缺 `xdk.auth` 行（实际 76/704） |
-| `ARCHITECTURE.md` / `EXECUTION-PLAN.md` | 75/698；“下一步 B5”未反映注解/领域闭环 |
-| `PLAN.md` | “B0–B4 已完成；B5–B10 未开工”仍成立，但未记录注解平台完成 |
-| `ANNOTATION-CATALOG.md` | 已更新为 98/56/38/4；逐行状态仍有少数缺列 |
+| `COVERAGE.md` | 计数已对齐；"L4/L5/L6/L7/L8 未实现"的表述仍偏旧，需按 `IMPLEMENTATION-STATUS.md` 重写结论段 |
+| `PACKAGE-MAP.md` | 计数已对齐；逐包行仍缺 `xdk.auth`（tsv 中有，文档未列） |
+| `ARCHITECTURE.md` / `EXECUTION-PLAN.md` | 计数已对齐；"下一步 B5"未反映注解/领域闭环 |
+| `PLAN.md` | "B0–B4 已完成；B5–B10 未开工"仍成立，但未记录注解平台完成 |
+| `ANNOTATION-CATALOG.md` | 98 条 / 56 implemented / 38 planned / 4 reserved；逐行状态仍有少数缺列 |
 | `core/STATUS.md` | 1.x 视角；未列 2.x 新包 |
-
-建议：以本文件为当前总览；下一次文档批次统一把 75/698 改为 76/704，并把注解平台/认证/观测/缓存/测试/DB 加入计划状态。
 
 ---
 

@@ -186,7 +186,7 @@
 | `xdk2` 时长 | 817s，超过 ~700s 预算 |
 | 无重载 | setter/getter 用 `get*`/`with*` 命名；合同与实现有偏差 |
 | `Result<enum>` | 编译器不支持，解析用 `Unknown` 哨兵 |
-| 计划文档 | `COVERAGE.md`/`PACKAGE-MAP.md`/`ARCHITECTURE.md`/`EXECUTION-PLAN.md` 仍写 75/698；`PLAN.md` 写 B5–B10 未开工 |
+| 计划文档 | 上述计划文档计数已统一为 76/704（2026-12-03 批量修正）；`PLAN.md` 写 B5–B10 未开工 |
 | `PACKAGE-MAP.md` | 缺 `xdk.auth` 行 |
 | `core/STATUS.md` | 1.x 视角，未列 2.x 新包 |
 
@@ -200,7 +200,7 @@
 4. **B10 可做项**：`xdk.agent` 的 BatchProcessor/MemoryLimiter/Prometheus/Otlp；`BigFloat.exp/log/pow`。
 5. **B7 关键路径**：TLS 原语 → HTTPS/wss；net DNS/UDP。
 6. **B8/B10 硬件**：Metal accel + Linux embedded 目标后端；其余保持 blocked。
-7. **文档收口**：统一 76/704；更新计划状态；补 `xdk.auth` 行。
+7. **文档收口**：计数以 `xdk2-packages.tsv` 为单一来源（`check_doc_counts.py` 守）；补 `xdk.auth` 行；更新计划状态。
 
 ---
 

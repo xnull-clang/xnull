@@ -5,7 +5,7 @@
 | 状态 | Draft for architecture sign-off；不含实现 |
 | 范围 | `docs/design` 的 2.x 设计树；UI/desktop 已移除 |
 | 1.x 基线 | `docs/design/t0` + `src/xdk`；14 个公开包 / 160 symbols / 8 个严格 Verified |
-| 2.x 目标 | 75 包 / 698 类型；逐包见 [`PACKAGE-MAP.md`](PACKAGE-MAP.md) |
+| 2.x 目标 | 76 包 / 704 类型；逐包见 [`PACKAGE-MAP.md`](PACKAGE-MAP.md) |
 | 第一实现层 | 注解（语言/编译器/元数据/处理器），先于 core |
 | 原则 | 包是能力合同，类是包的结构；只在替换边界抽象；不按现有目录堆包 |
 
@@ -294,7 +294,7 @@ A8 管线：`Resolve → Validate → Generate → Finalize`。
 | 源码 | `src/xdk` 现有实现 | 新包/新签名 |
 | 状态 | 已发布、已实现、已验收 | 设计基线，按阶段实现 |
 | 兼容 | `release/1.0` + ABI v1 | 2.0 可破坏，但必须有迁移表/适配器 |
-| 计数 | 14 包 / 160 symbols / 8 Verified | 75 包 / 698 类型 |
+| 计数 | 14 包 / 160 symbols / 8 Verified | 76 包 / 704 类型 |
 | 权威 | t0 + `src/xdk` + `api-manifest.tsv` | 本文件 + `PACKAGE-MAP.md` + 逐类型合同 |
 
 规则：
@@ -378,7 +378,7 @@ A8 管线：`Resolve → Validate → Generate → Finalize`。
 
 ```text
 ARCHITECTURE.md / PACKAGE-MAP.md / DESIGN-CONSISTENCY.md / LEGACY-1.0.md 存在且互相链接
-75 包 / 698 类型计数一致
+76 包 / 704 类型计数一致
 0 个 xdk.core.* / xdk.utils.* 包名引用
 0 个 desktop/UI 服务引用（会话标识是 `OsInfo.session`，不是 UI 服务）
 0 个同名换义未登记

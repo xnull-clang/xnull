@@ -5,7 +5,7 @@
 | 目的 | 把 XNull 注解系统落到 75 个包；注解是编译期契约/生成入口，不是装饰 |
 | 权威 | [`solution-03-annotation.md`](../solution-03-annotation.md)（S3 1.0.0）；语法摘要 [`solution-02-object-programming.md`](../solution-02-object-programming.md) §12（S2 3.6.0）；[`ANNOTATION-CATALOG.md`](ANNOTATION-CATALOG.md)、[`PACKAGE-MAP.md`](PACKAGE-MAP.md) |
 | 状态 | 编译器内建与 Registry 已实现；A8 `@Value`/`@Data`/`@Copy`/`@Builder`/`@Delegate` 已实现；领域处理器为 planned |
-| 覆盖 | 75 包/组：1 annotations + 15 core + 9 network + 17 platform + 24 utils + 9 solutions |
+| 覆盖 | 76 包/组：1 annotations + 15 core + 9 network + 17 platform + 24 utils + 9 solutions |
 | 规则 | 构建期处理；运行时只读静态 `AnnotationRegistry`；无反射/扫描/动态代理 |
 
 ---
@@ -14,7 +14,7 @@
 
 | 问题 | 证据 | 修复 |
 | --- | --- | --- |
-| 注解没有真正进入设计 | 早期类型文件几乎无 `@annotation`；75 个包 README 只有 2 个有注解清单 | 75 包 README 全部补“声明/消费/处理器/生成物/具体落点”；73 个领域注解有 `@annotation` 合同与使用示例 |
+| 注解没有真正进入设计 | 早期类型文件几乎无 `@annotation`；75 个包 README 只有 2 个有注解清单 | 76 包 README 全部补“声明/消费/处理器/生成物/具体落点”；73 个领域注解有 `@annotation` 合同与使用示例 |
 | 语言规范与注解设计冲突 | S2 §12.3 写元注解“识别但不强制”；§12.4 写“不支持处理器/运行期查询/代码生成” | S2 升到 3.6.0 并由 S3 1.0.0 接管完整语义：元注解强制、构建期处理器/生成、`Runtime` 静态 Registry；明确禁止反射/扫描 |
 | 注解名与同包类型同名 | 早期 `@Command`/`HttpMethod`/`JwtHeader`/`SerialPort`/`Test`/`Retry`/`CircuitBreaker`/`Timeout`/`Receiver`/`Processor`/`WebSocketHandler`/`Model`/`AgentPipeline` 与类型冲突 | 改名为 `@CliCommand`、`@HttpRoute`（含 method 字段）、`@JwtHeaderField`、`@SerialBinding`、`@TestCase`、`@Retryable`、`@CircuitBreakerPolicy`、`@TimeoutPolicy`、`@AgentReceiver`、`@AgentProcessor`、`@WsHandler`、`@ModelSpec`、`@PipelineSpec`；碰撞检查 0 |
 | 值类型没有体现 XNull 类型选择 | 早期文档 512 个 class、0 个 struct；部分纯值类型被写成 class | `Duration`/`Instant`/`Date`/`Time`/`DateTime`/`GeoPoint`/`GeoBounds` 改为合法 `struct`；含 `String`/`List` 的值类型继续 `class` + `@Value` |
@@ -56,7 +56,7 @@
 
 ---
 
-## 2. 75 包采用矩阵
+## 2. 76 包采用矩阵
 
 > “具体落点”是设计与采用目标；只有明确标 `implemented` 的类型才是已落地。A8 能力已实现，但各包采用范围是 partial；领域注解均为 planned。
 
@@ -138,7 +138,7 @@
 | 74 | `xdk.accel` | 无领域注解 | `@Builder`、`@GpuKernel`、`@TensorOp` | 无自有处理器；消费 GPU/Tensor 生成物 | 设备/程序/队列是句柄/服务；kernel 入口复用 GPU/Tensor 处理器 |
 | 75 | `xdk.embedded` | 无领域注解 | `@Builder`、`@Device`、`@Gpio`、`@I2cAddress`、`@SerialBinding`、`@Packed`、`@Align` | 无自有处理器；消费 Device/Serial/FFI 生成物 | 板级/引脚描述、设备目录、布局校验；设备句柄不套 `@Value` |
 
-> 计数：1 个 annotations 包 + 74 个领域/基础包 = 75 包/组。
+> 计数：1 个 annotations 包 + 74 个领域/基础包 = 76 包/组。
 
 ---
 

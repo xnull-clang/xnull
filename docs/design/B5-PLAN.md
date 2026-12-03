@@ -190,7 +190,7 @@ B5 不因上述项未关闭而停；但 B5 不得声称它们完成。
 | --- | --- | --- |
 | `src/mini/main.x` / `src/mini/bin/mini.c` | COMPILER / RUNTIME | 只有缺运行时/编译器原语时才改；R 车道提出，I 车道合并；合并后跑 B1/B3/B5 + 1.x 全回归 |
 | `src/mini/tests/xdk2.sh` | QA | 只由 I/QA 追加场景；每个包场景合并后才登记；不并行编辑 |
-| `src/xdk/xdk2-packages.tsv` | ARCH/QA | 75 包/698 类型冻结；B5 不新增包/类型；路径修正一次完成，不由包车道改 |
+| `src/xdk/xdk2-packages.tsv` | ARCH/QA | 76 包/704 类型冻结；B5 不新增包/类型；路径修正一次完成，不由包车道改 |
 | `docs/design/core/**` | ARCH / 合同 owner | C7 合同冻结；B5 实现不改合同；发现缺口先独立合同修正，再实现 |
 | `docs/design/B5-PLAN.md` | ARCH | 本计划只读；执行偏差先改计划并签字，不在 worktree 私自改 |
 
@@ -282,7 +282,7 @@ B5 完成必须同时满足：
 | B5-R06 | execution 合同把 `Select`/`Barrier`/`Context` 值/取消作用域/`TimeZone` 标 X | B5 债 D03/D04/D05/D06/D11 不能靠 X 关闭 | owner 先决定实现或 waiver；实现前先改合同，再写代码 |
 | B5-R07 | 共享 `src/mini/main.x` / `mini.c` 改动 | 可能回归 B1/B3 | 只在 R/I 车道串行改；合后跑全回归 |
 | B5-R08 | API-SURFACE 生成器缺失/旧名残留 | D02 不能关闭 | 生成器缺失则 BLOCKED + 证据；不手改旧名冒充生成 |
-| B5-R09 | UI/桌面范围回潮 | 破坏 75/698 计数与范围不变量 | grep 只允许“不在范围/已移除”；不新增包/类型/字段/任务 |
+| B5-R09 | UI/桌面范围回潮 | 破坏 76/704 计数与范围不变量 | grep 只允许“不在范围/已移除”；不新增包/类型/字段/任务 |
 
 ---
 

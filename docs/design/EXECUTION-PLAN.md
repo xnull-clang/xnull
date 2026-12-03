@@ -6,7 +6,7 @@
 | 目标 | 把 2.x 从“设计完成”推进到“第一个 XDK 包可编码、可验收” |
 | 基线 | `main` = 1.x 已发布；2.x 在 `xdk-2` 分支/worktree |
 | 规则 | `LOCAL_RULES.md` 第 1–6 号；批内不停、批末一次门禁/提交/汇报 |
-| 范围 | 非 UI 的 75 包 / 698 类型；UI/desktop 不在本计划 |
+| 范围 | 非 UI 的 76 包 / 704 类型；UI/desktop 不在本计划 |
 | 不在本计划 | 直接改 `main` 的 1.x；让实现 agent 自行发明 API；逐文件/逐条停 |
 
 ---
@@ -25,7 +25,7 @@
 | --- | --- | --- | --- | --- |
 | G1 | 2.x 代码放哪没定 | `main` 是 1.x；`src/xdk` 是 1.x 源码 | 建 `xdk-2` 长分支 + worktree；`main` 保持 1.x | ARCH |
 | G2 | 没有 2.x 测试入口 | `src/mini/tests/xdk.sh` 只测 1.x；无 `xdk2.sh` | 新增 `src/mini/tests/xdk2/` + `xdk2.sh` | QA |
-| G3 | 没有 2.x 包清单/脚手架 | 75 包只在设计文档；`src/xdk` 无对应目录 | `src/xdk/xdk2-packages.tsv` + 首批包目录 | ARCH/QA |
+| G3 | 没有 2.x 包清单/脚手架 | 76 包只在设计文档；`src/xdk` 无对应目录 | `src/xdk/xdk2-packages.tsv` + 首批包目录 | ARCH/QA |
 | G4 | 编译器不解析注解 | `src/mini/main.x` 无 `AnnotationDecl`/`AnnotationUse`；`@` 只是 punct | B1：parser/AST/语义/诊断 | COMPILER |
 | G5 | 运行时前置缺失 | 无 `RuntimeMonitor`、`Context` 截止/等待、泛型 `Pair` 等 | B3：runtime prelude | RUNTIME |
 | G6 | P0.5 同名类型未改名 | `Histogram`/`Timer`/`Redactor` 等仍在类型文件里 | 8 组改名 + 引用替换 | ARCH |
@@ -210,7 +210,7 @@ B5 之后按层串行；同层内按依赖列排序，不按目录顺序。
 | --- | --- | --- | --- | --- | --- | --- |
 | B0.1 | 建 `xdk-2` 分支/worktree | ARCH | 无 | `.git`、worktree | `git worktree list` 可见 | `XNull-xdk2` 干净，HEAD 包含 `81fddb7b` |
 | B0.2 | 2.x 测试入口 | QA | B0.1 | `src/mini/tests/xdk2.sh`、`xdk2/` | smoke 场景 + 门禁 | `xdk2.sh` 退出 0 |
-| B0.3 | 包清单/首批脚手架 | ARCH/QA | B0.1 | `src/xdk/xdk2-packages.tsv`、`src/xdk/annotations/`、`src/xdk/execution/` | 75 行清单（包名/层/类型数/源码路径/状态）+ 首批目录 | 清单计数=75/698；路径映射无缺失；首批目录存在 |
+| B0.3 | 包清单/首批脚手架 | ARCH/QA | B0.1 | `src/xdk/xdk2-packages.tsv`、`src/xdk/annotations/`、`src/xdk/execution/` | 75 行清单（包名/层/类型数/源码路径/状态）+ 首批目录 | 清单计数=76/704；路径映射无缺失；首批目录存在 |
 | B0.4 | 1.x 基线 | QA | B0.1 | 无代码 | 门禁日志/commit | `xdk.sh`+`xdk_core.sh` 绿 |
 | B0.5 | 注解诊断码冻结 | ARCH | 无 | `ANNOTATION-PLAN.md` | `AN0001`–`AN0020` | 文档签字，无待定 |
 | B0.6 | P0.5 类型改名 | ARCH | B0.1 | `docs/design/utils/**`、`solutions/**`、`network/net/tls/**` | 8 组改名 + 引用 | `check_doc_naming`/links 绿 |
@@ -440,7 +440,7 @@ B0.1–B0.7：
 | --- | --- | --- |
 | B0.1 分支/worktree | PASS | `git switch -c xdk-2`；HEAD `b95e4f76` |
 | B0.2 2.x 测试入口 | PASS | `src/mini/tests/xdk2.sh` + `xdk2/smoke/smoke.x/.out`；输出 `xdk2: PASS (1 scenario(s))` |
-| B0.3 包清单 | PASS | `src/xdk/xdk2-packages.tsv` 75 包 / 698 类型；`annotations/`、`execution/` 首批目录存在 |
+| B0.3 包清单 | PASS | `src/xdk/xdk2-packages.tsv` 76 包 / 704 类型；`annotations/`、`execution/` 首批目录存在 |
 | B0.4 1.x 基线 | PASS | `src/mini/build.sh`、`xdk.sh`、`xdk_core.sh` 均 exit 0 |
 | B0.5 诊断码 | PASS | `ANNOTATION-PLAN.md` §9 冻结 `AN0001`–`AN0020` |
 | B0.6 P0.5 改名 | PASS | 10 个文件/9 组类型改名；链接与命名门禁绿 |
@@ -593,6 +593,6 @@ B4 已完成。
 
 ## 12. 一句话收口
 
-**先 B0 把“开工条件”做实，再 B1/B3 并行，B2/B4 出第一批可验收包；不要从 75 包同时铺开，也不要在 `main` 上写 2.x。**
+**先 B0 把“开工条件”做实，再 B1/B3 并行，B2/B4 出第一批可验收包；不要从 76 包同时铺开，也不要在 `main` 上写 2.x。**
 
 B4 已完成（8 包 / 34 类型 + full `xdk.sh`）；入口与关闭证据见 §11.5。下一步 B5 仍需 owner 对剩余运行时分项做实现/waiver 决定；C7 实现/验证归 B5。

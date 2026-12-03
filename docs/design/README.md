@@ -24,10 +24,10 @@
 | 1 | [`IMPLEMENTATION-STATUS.md`](IMPLEMENTATION-STATUS.md) | 当前实现状态：76 包/704 类型、23 implemented、39 仅设计、注解 56/98 |
 | 2 | [`PLAN.md`](PLAN.md) | 执行总览：现在在哪、下一步、未开工范围、门禁与更新规则 |
 | 3 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 2.x 分层、包/类角色、抽象边界、注解优先 |
-| 4 | [`PACKAGE-MAP.md`](PACKAGE-MAP.md) | 75 包/698 类型的逐包角色、依赖、阶段（计数待同步为 76/704） |
+| 4 | [`PACKAGE-MAP.md`](PACKAGE-MAP.md) | 76 包/704 类型的逐包角色、依赖、阶段（计数待同步为 76/704） |
 | 5 | [`EXECUTION-PLAN.md`](EXECUTION-PLAN.md) | 批次顺序、任务板、派工模板、门禁与证据 |
 | 6 | [`DEBT-REGISTER.md`](DEBT-REGISTER.md) | 债务台账：四类债、B4 完成、B4-01/B4-02 关闭、B5–B10 后续 |
-| 7 | [`ANNOTATION-SYSTEM.md`](ANNOTATION-SYSTEM.md) + [`ANNOTATION-PLAN.md`](ANNOTATION-PLAN.md) + [`ANNOTATION-PLATFORM-PLAN.md`](ANNOTATION-PLATFORM-PLAN.md) + [`ANNOTATION-CATALOG.md`](ANNOTATION-CATALOG.md) + [`ANNOTATION-ADOPTION.md`](ANNOTATION-ADOPTION.md) | 注解语义、实施计划、mini 1.0 平台工作包、全量目录、75 包采用矩阵 |
+| 7 | [`ANNOTATION-SYSTEM.md`](ANNOTATION-SYSTEM.md) + [`ANNOTATION-PLAN.md`](ANNOTATION-PLAN.md) + [`ANNOTATION-PLATFORM-PLAN.md`](ANNOTATION-PLATFORM-PLAN.md) + [`ANNOTATION-CATALOG.md`](ANNOTATION-CATALOG.md) + [`ANNOTATION-ADOPTION.md`](ANNOTATION-ADOPTION.md) | 注解语义、实施计划、mini 1.0 平台工作包、全量目录、76 包采用矩阵 |
 | 8 | [`DESIGN-CONSISTENCY.md`](DESIGN-CONSISTENCY.md) | 已知冲突、决定、改名、缺失原语 |
 | 9 | 各领域 README/类型合同 | 逐包/逐类型契约 |
 | 10 | [`LEGACY-1.0.md`](LEGACY-1.0.md) | 1.x 已发布基线，不参与 2.x 排序 |

@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 状态 | Draft；与 [`ARCHITECTURE.md`](ARCHITECTURE.md) 配套，P0 签字后冻结 |
-| 计数 | **75 包 / 698 类型** |
+| 计数 | **76 包 / 704 类型** |
 | 1.x 基线 | `docs/design/t0` + `src/xdk`；14 个公开包 / 160 symbols |
 | 已移除 | UI/desktop（`platform/os/desktop` 15 个文件） |
 | 文档目录 | `core/`、`utils/`、`solutions/` 只是文档分组，不是包名前缀 |
