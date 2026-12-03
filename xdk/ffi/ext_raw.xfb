@@ -123,6 +123,10 @@ ffi xdkc_ext_raw {
   @blocking(.unaware)
   Double randDoubleRaw();
 
+  @ffiEntry(cName = "xdkc_secure_random_hex")
+  @blocking(.unaware)
+  String secureRandomHexRaw(Int32 count);
+
   // ---- time ----
   @ffiEntry(cName = "xdkc_now_micros")
   @blocking(.unaware)
@@ -155,6 +159,46 @@ ffi xdkc_ext_raw {
   @ffiEntry(cName = "xdkc_platform")
   @blocking(.unaware)
   String platformRaw();
+
+  @ffiEntry(cName = "xdkc_os_name")
+  @blocking(.unaware)
+  String osNameRaw();
+
+  @ffiEntry(cName = "xdkc_os_version")
+  @blocking(.unaware)
+  String osVersionRaw();
+
+  @ffiEntry(cName = "xdkc_kernel_version")
+  @blocking(.unaware)
+  String kernelVersionRaw();
+
+  @ffiEntry(cName = "xdkc_libc_version")
+  @blocking(.unaware)
+  String libcVersionRaw();
+
+  @ffiEntry(cName = "xdkc_is_containerized")
+  @blocking(.unaware)
+  Int32 isContainerizedRaw();
+
+  @ffiEntry(cName = "xdkc_sysctl_int64")
+  @blocking(.unaware)
+  Int64 sysctlInt64Raw(String name);
+
+  @ffiEntry(cName = "xdkc_sysctl_string")
+  @blocking(.unaware)
+  String sysctlStringRaw(String name);
+
+  @ffiEntry(cName = "xdkc_memory_free_bytes")
+  @blocking(.unaware)
+  Int64 memoryFreeBytesRaw();
+
+  @ffiEntry(cName = "xdkc_numa_node_count")
+  @blocking(.unaware)
+  Int64 numaNodeCountRaw();
+
+  @ffiEntry(cName = "xdkc_mounts_text")
+  @blocking(.unaware)
+  String mountsTextRaw();
 
   @ffiEntry(cName = "xdkc_arch")
   @blocking(.unaware)
@@ -218,6 +262,10 @@ ffi xdkc_ext_raw {
   @blocking(.unaware)
   String uuid4Raw();
 
+  @ffiEntry(cName = "xdkc_ulid_monotonic")
+  @blocking(.unaware)
+  Int64 ulidMonotonicRaw(Int64 millis);
+
   // ---- gzip（hex 进出）----
   @ffiEntry(cName = "xdkc_gzip_compress_hex")
   @lease(hex = .borrow)
@@ -228,6 +276,40 @@ ffi xdkc_ext_raw {
   @lease(hex = .borrow)
   @blocking(.unaware)
   String gzipDecompressHexRaw(String hex);
+
+  @ffiEntry(cName = "xdkc_gzip_compress_level_hex")
+  @lease(hex = .borrow)
+  @blocking(.unaware)
+  String gzipCompressLevelHexRaw(String hex, Int32 level);
+
+  @ffiEntry(cName = "xdkc_gzip_decompress_limited_hex")
+  @lease(hex = .borrow)
+  @blocking(.unaware)
+  String gzipDecompressLimitedHexRaw(String hex, Int32 maxOut);
+
+  @ffiEntry(cName = "xdkc_zlib_compress_level_hex")
+  @lease(hex = .borrow)
+  @blocking(.unaware)
+  String zlibCompressLevelHexRaw(String hex, Int32 level);
+
+  @ffiEntry(cName = "xdkc_zlib_decompress_limited_hex")
+  @lease(hex = .borrow)
+  @blocking(.unaware)
+  String zlibDecompressLimitedHexRaw(String hex, Int32 maxOut);
+
+  @ffiEntry(cName = "xdkc_deflate_compress_level_hex")
+  @lease(hex = .borrow)
+  @blocking(.unaware)
+  String deflateCompressLevelHexRaw(String hex, Int32 level);
+
+  @ffiEntry(cName = "xdkc_deflate_decompress_limited_hex")
+  @lease(hex = .borrow)
+  @blocking(.unaware)
+  String deflateDecompressLimitedHexRaw(String hex, Int32 maxOut);
+
+  @ffiEntry(cName = "xdkc_compress_last_error")
+  @blocking(.unaware)
+  Int32 compressLastErrorRaw();
 
   // ---- 浮点位模式（BinaryWriter/Reader）----
   @ffiEntry(cName = "xdkc_f64_bits")

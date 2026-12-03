@@ -1,37 +1,21 @@
 #!/bin/sh
+# 本地文档门禁：只依赖仓库内脚本，不再依赖仓库外的 .agent/bin。
+# check_ui_scope.py 属于外部工作区产物，缺失时跳过而不阻断。
 set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$HERE/../../.." && pwd)
 
-if [ -n "${AGENT_ROOT:-}" ]; then
-    CANDIDATES="$AGENT_ROOT"
-else
-    MAIN=$(git -C "$ROOT" worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2; exit}')
-    CANDIDATES="$MAIN
-$MAIN/../XNull-Lang
-$ROOT/../XNull-Lang"
-fi
-
-AGENT_ROOT=""
-SEARCHED=""
-while IFS= read -r candidate; do
-    [ -n "$candidate" ] || continue
-    SEARCHED="$SEARCHED
-  $candidate"
-    if [ -f "$candidate/.agent/bin/check_ui_scope.py" ]; then
-        AGENT_ROOT=$candidate
-        break
-    fi
-done <<CANDIDATES_EOF
-$CANDIDATES
-CANDIDATES_EOF
-
-if [ -z "$AGENT_ROOT" ]; then
-    echo "doc_gates: missing check_ui_scope.py; searched:$SEARCHED" >&2
-    exit 1
-fi
-
 python3 "$ROOT/src/toolchain/check_doc_naming.py" "$ROOT/docs/design/t0"
-python3 "$ROOT/src/toolchain/check_links.py"
-python3 "$AGENT_ROOT/.agent/bin/check_ui_scope.py" "$ROOT/docs/design"
-echo "doc_gates: PASS (agent root: $AGENT_ROOT)"
+python3 "$ROOT/src/toolchain/check_links.py" "$ROOT/docs/design"
+python3 "$ROOT/src/toolchain/check_annotation_surface.py" "$ROOT/docs/design"
+python3 "$ROOT/src/toolchain/check_error_codes.py"
+python3 "$ROOT/src/toolchain/check_layers.py"
+python3 "$ROOT/src/toolchain/check_doc_counts.py"
+python3 "$ROOT/src/toolchain/check_file_size.py"
+
+if [ -n "${AGENT_ROOT:-}" ] && [ -f "$AGENT_ROOT/.agent/bin/check_ui_scope.py" ]; then
+    python3 "$AGENT_ROOT/.agent/bin/check_ui_scope.py" "$ROOT/docs/design"
+else
+    echo "doc_gates: skip check_ui_scope.py (not in repo)"
+fi
+echo "doc_gates: PASS"

@@ -19,7 +19,23 @@
 #include <sys/utsname.h>
 #include <zlib.h>
 
+#if defined(__APPLE__)
+#include <sys/sysctl.h>
+#include <sys/mount.h>
+#endif
+#if defined(__linux__) && defined(__GLIBC__)
+#include <gnu/libc-version.h>
+#endif
+
 #include <stdint.h>
+#include <pthread.h>
+
+#ifdef __linux__
+#include <sys/sysinfo.h>
+#include <sys/statvfs.h>
+#include <fcntl.h>
+#include <sys/random.h>
+#endif
 
 /* ---------- math ---------- */
 
@@ -75,6 +91,111 @@ double xdkc_rand_double(void) {
     return (double)(rnd64() >> 11) * (1.0 / 9007199254740992.0); /* [0,1) */
 }
 
+/* ---------- 安全随机（OS CSPRNG） ---------- */
+
+static void secure_fill(uint8_t *buf, int32_t count) {
+#if defined(__APPLE__)
+    arc4random_buf(buf, (size_t)count);
+#elif defined(__linux__)
+    int32_t off = 0;
+    while (off < count) {
+        ssize_t n = getrandom(buf + off, (size_t)(count - off), 0);
+        if (n > 0) {
+            off += (int32_t)n;
+        } else if (n < 0 && errno == EINTR) {
+            continue;
+        } else {
+            break;
+        }
+    }
+    if (off < count) {
+        int fd = open("/dev/urandom", O_RDONLY);
+        if (fd >= 0) {
+            while (off < count) {
+                ssize_t n = read(fd, buf + off, (size_t)(count - off));
+                if (n > 0) {
+                    off += (int32_t)n;
+                } else if (n < 0 && errno == EINTR) {
+                    continue;
+                } else {
+                    break;
+                }
+            }
+            close(fd);
+        }
+    }
+    if (off < count) {
+        memset(buf + off, 0, (size_t)(count - off));
+    }
+#else
+    int fd = open("/dev/urandom", O_RDONLY);
+    if (fd < 0) {
+        memset(buf, 0, (size_t)count);
+        return;
+    }
+    int32_t off = 0;
+    while (off < count) {
+        ssize_t n = read(fd, buf + off, (size_t)(count - off));
+        if (n > 0) {
+            off += (int32_t)n;
+        } else if (n < 0 && errno == EINTR) {
+            continue;
+        } else {
+            break;
+        }
+    }
+    close(fd);
+    if (off < count) {
+        memset(buf + off, 0, (size_t)(count - off));
+    }
+#endif
+}
+
+char *xdkc_secure_random_hex(int32_t count) {
+    static const char hexd[] = "0123456789abcdef";
+    if (count <= 0) {
+        char *empty = (char *)malloc(1);
+        if (empty != NULL) {
+            empty[0] = 0;
+        }
+        return empty;
+    }
+    uint8_t *buf = (uint8_t *)malloc((size_t)count);
+    char *out = (char *)malloc((size_t)count * 2 + 1);
+    if (buf == NULL || out == NULL) {
+        free(buf);
+        free(out);
+        return NULL;
+    }
+    secure_fill(buf, count);
+    for (int32_t i = 0; i < count; i++) {
+        out[i * 2] = hexd[buf[i] >> 4];
+        out[i * 2 + 1] = hexd[buf[i] & 0xF];
+    }
+    out[(size_t)count * 2] = 0;
+    free(buf);
+    return out;
+}
+
+/* ---------- ULID 单调计数器（每毫秒） ---------- */
+
+static pthread_mutex_t g_ulid_mu = PTHREAD_MUTEX_INITIALIZER;
+static int64_t g_ulid_last_ms = -1;
+static int64_t g_ulid_seq = 0;
+
+int64_t xdkc_ulid_monotonic(int64_t millis) {
+    pthread_mutex_lock(&g_ulid_mu);
+    if (millis != g_ulid_last_ms) {
+        g_ulid_last_ms = millis;
+        g_ulid_seq = 0;
+    } else {
+        g_ulid_seq++;
+    }
+    int64_t value = g_ulid_seq;
+    pthread_mutex_unlock(&g_ulid_mu);
+    return value;
+}
+
 /* ---------- time ---------- */
 
 int64_t xdkc_now_micros(void) {
@@ -115,6 +236,485 @@ const char *xdkc_hostname(void) {
     }
     buf[sizeof(buf) - 1] = 0;
     return buf;
+}
+
+/* ---------- sysctl / memory ---------- */
+
+static int64_t xdkc_linux_physical_cores(void) {
+    FILE *file = fopen("/proc/cpuinfo", "r");
+    if (file == NULL) {
+        return -1;
+    }
+    char line[512];
+    char seen[256][64];
+    int seenCount = 0;
+    char physical[32] = "";
+    while (fgets(line, sizeof(line), file) != NULL) {
+        char *colon = strchr(line, ':');
+        if (colon == NULL) {
+            continue;
+        }
+        *colon = 0;
+        char *key = line;
+        while (*key == ' ' || *key == '\t') { key++; }
+        char *value = colon + 1;
+        while (*value == ' ' || *value == '\t') { value++; }
+        size_t len = strlen(value);
+        while (len > 0 && (value[len - 1] == '\n' || value[len - 1] == '\r')) {
+            value[len - 1] = 0;
+            len--;
+        }
+        if (strcmp(key, "physical id") == 0) {
+            snprintf(physical, sizeof(physical), "%s", value);
+        } else if (strcmp(key, "core id") == 0) {
+            char combined[64];
+            snprintf(combined, sizeof(combined), "%s:%s", physical, value);
+            int exists = 0;
+            for (int i = 0; i < seenCount; i++) {
+                if (strcmp(seen[i], combined) == 0) { exists = 1; break; }
+            }
+            if (!exists && seenCount < 256) {
+                snprintf(seen[seenCount], sizeof(seen[seenCount]), "%s", combined);
+                seenCount++;
+            }
+        }
+    }
+    fclose(file);
+    return seenCount > 0 ? (int64_t)seenCount : -1;
+}
+
+int64_t xdkc_sysctl_int64(const char *name) {
+    if (name == NULL) {
+        return -1;
+    }
+#if defined(__APPLE__)
+    size_t size = 0;
+    if (sysctlbyname(name, NULL, &size, NULL, 0) != 0) {
+        return -1;
+    }
+    if (size == sizeof(int32_t)) {
+        int32_t value = 0;
+        if (sysctlbyname(name, &value, &size, NULL, 0) != 0) {
+            return -1;
+        }
+        return (int64_t)value;
+    }
+    if (size == sizeof(int64_t)) {
+        int64_t value = 0;
+        if (sysctlbyname(name, &value, &size, NULL, 0) != 0) {
+            return -1;
+        }
+        return value;
+    }
+    return -1;
+#elif defined(__linux__)
+    if (strcmp(name, "hw.logicalcpu") == 0 || strcmp(name, "hw.ncpu") == 0) {
+        long value = sysconf(_SC_NPROCESSORS_ONLN);
+        return value > 0 ? (int64_t)value : -1;
+    }
+    if (strcmp(name, "hw.physicalcpu") == 0) {
+        return xdkc_linux_physical_cores();
+    }
+    if (strcmp(name, "hw.pagesize") == 0) {
+        long value = sysconf(_SC_PAGESIZE);
+        return value > 0 ? (int64_t)value : -1;
+    }
+    if (strcmp(name, "hw.memsize") == 0) {
+        struct sysinfo info;
+        if (sysinfo(&info) != 0) {
+            return -1;
+        }
+        return (int64_t)info.totalram * (int64_t)info.mem_unit;
+    }
+    if (strcmp(name, "hw.cachelinesize") == 0) {
+#if defined(_SC_LEVEL1_DCACHE_LINESIZE)
+        long value = sysconf(_SC_LEVEL1_DCACHE_LINESIZE);
+        return value > 0 ? (int64_t)value : -1;
+#else
+        return -1;
+#endif
+    }
+    if (strcmp(name, "hw.l1icachesize") == 0) {
+#if defined(_SC_LEVEL1_ICACHE_SIZE)
+        long value = sysconf(_SC_LEVEL1_ICACHE_SIZE);
+        return value > 0 ? (int64_t)value : -1;
+#else
+        return -1;
+#endif
+    }
+    if (strcmp(name, "hw.l1dcachesize") == 0) {
+#if defined(_SC_LEVEL1_DCACHE_SIZE)
+        long value = sysconf(_SC_LEVEL1_DCACHE_SIZE);
+        return value > 0 ? (int64_t)value : -1;
+#else
+        return -1;
+#endif
+    }
+    if (strcmp(name, "hw.l2cachesize") == 0) {
+#if defined(_SC_LEVEL2_CACHE_SIZE)
+        long value = sysconf(_SC_LEVEL2_CACHE_SIZE);
+        return value > 0 ? (int64_t)value : -1;
+#else
+        return -1;
+#endif
+    }
+    if (strcmp(name, "hw.l3cachesize") == 0) {
+#if defined(_SC_LEVEL3_CACHE_SIZE)
+        long value = sysconf(_SC_LEVEL3_CACHE_SIZE);
+        return value > 0 ? (int64_t)value : -1;
+#else
+        return -1;
+#endif
+    }
+    return -1;
+#else
+    return -1;
+#endif
+}
+
+static const char *xdkc_linux_cpu_features(void) {
+    static char buf[4096];
+    FILE *file = fopen("/proc/cpuinfo", "r");
+    if (file == NULL) {
+        return "";
+    }
+    char line[4096];
+    while (fgets(line, sizeof(line), file) != NULL) {
+        char *colon = strchr(line, ':');
+        if (colon == NULL) { continue; }
+        *colon = 0;
+        char *key = line;
+        while (*key == ' ' || *key == '\t') { key++; }
+        if (strcmp(key, "flags") != 0 && strcmp(key, "Features") != 0) {
+            continue;
+        }
+        char *value = colon + 1;
+        while (*value == ' ' || *value == '\t') { value++; }
+        size_t len = strlen(value);
+        while (len > 0 && (value[len - 1] == '\n' || value[len - 1] == '\r')) {
+            value[len - 1] = 0;
+            len--;
+        }
+        snprintf(buf, sizeof(buf), "%s", value);
+        fclose(file);
+        return buf;
+    }
+    fclose(file);
+    return "";
+}
+
+const char *xdkc_sysctl_string(const char *name) {
+    if (name == NULL) {
+        return "";
+    }
+#if defined(__APPLE__)
+    size_t size = 0;
+    if (sysctlbyname(name, NULL, &size, NULL, 0) != 0 || size == 0) {
+        return "";
+    }
+    static char buf[8192];
+    if (size >= sizeof(buf)) { size = sizeof(buf) - 1; }
+    if (sysctlbyname(name, buf, &size, NULL, 0) != 0) {
+        return "";
+    }
+    buf[size] = 0;
+    return buf;
+#elif defined(__linux__)
+    if (strcmp(name, "machdep.cpu.features") == 0 ||
+        strcmp(name, "machdep.cpu.leaf7_features") == 0) {
+        return xdkc_linux_cpu_features();
+    }
+    return "";
+#else
+    return "";
+#endif
+}
+
+int64_t xdkc_memory_free_bytes(void) {
+#if defined(__APPLE__)
+    int64_t freePages = xdkc_sysctl_int64("vm.page_free_count");
+    int64_t pageSize = xdkc_sysctl_int64("hw.pagesize");
+    if (freePages < 0 || pageSize <= 0) {
+        return 0;
+    }
+    return freePages * pageSize;
+#elif defined(__linux__)
+    FILE *file = fopen("/proc/meminfo", "r");
+    if (file == NULL) {
+        return 0;
+    }
+    char line[512];
+    int64_t availableKb = -1;
+    int64_t freeKb = -1;
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (strncmp(line, "MemAvailable:", 13) == 0) {
+            availableKb = strtoll(line + 13, NULL, 10);
+        } else if (strncmp(line, "MemFree:", 8) == 0) {
+            freeKb = strtoll(line + 8, NULL, 10);
+        }
+    }
+    fclose(file);
+    if (availableKb >= 0) { return availableKb * 1024; }
+    if (freeKb >= 0) { return freeKb * 1024; }
+    return 0;
+#else
+    return 0;
+#endif
+}
+
+int64_t xdkc_numa_node_count(void) {
+#if defined(__linux__)
+    FILE *file = fopen("/sys/devices/system/node/online", "r");
+    if (file == NULL) {
+        return 0;
+    }
+    char text[256];
+    if (fgets(text, sizeof(text), file) == NULL) {
+        fclose(file);
+        return 0;
+    }
+    fclose(file);
+    int64_t count = 0;
+    char *cursor = text;
+    while (*cursor != 0 && *cursor != '\n') {
+        if (*cursor == ',') { cursor++; continue; }
+        char *end = cursor;
+        while (*end != 0 && *end != ',' && *end != '\n') { end++; }
+        char saved = *end;
+        *end = 0;
+        char *dash = strchr(cursor, '-');
+        if (dash != NULL) {
+            *dash = 0;
+            long first = strtol(cursor, NULL, 10);
+            long last = strtol(dash + 1, NULL, 10);
+            if (last >= first) { count += (last - first + 1); }
+        } else {
+            count++;
+        }
+        *end = saved;
+        cursor = end;
+    }
+    return count;
+#else
+    return 0;
+#endif
+}
+
+/* ---------- mounts ---------- */
+
+static void xdkc_mount_field(char *dst, size_t cap, const char *src) {
+    if (cap == 0) { return; }
+    size_t index = 0;
+    while (src[index] != 0 && index + 1 < cap) {
+        char ch = src[index];
+        if (ch == '|' || ch == '\n' || ch == '\r') { ch = '_'; }
+        dst[index] = ch;
+        index++;
+    }
+    dst[index] = 0;
+}
+
+const char *xdkc_mounts_text(void) {
+    static char buf[65536];
+    size_t used = 0;
+    buf[0] = 0;
+#if defined(__APPLE__)
+    struct statfs *mounts = NULL;
+    int count = getmntinfo(&mounts, MNT_NOWAIT);
+    if (count <= 0) { return ""; }
+    for (int i = 0; i < count; i++) {
+        char device[256];
+        char mount[256];
+        char fstype[64];
+        xdkc_mount_field(device, sizeof(device), mounts[i].f_mntfromname);
+        xdkc_mount_field(mount, sizeof(mount), mounts[i].f_mntonname);
+        xdkc_mount_field(fstype, sizeof(fstype), mounts[i].f_fstypename);
+        unsigned long long sizeBytes =
+            (unsigned long long)mounts[i].f_blocks * (unsigned long long)mounts[i].f_bsize;
+        unsigned long long freeBytes =
+            (unsigned long long)mounts[i].f_bavail * (unsigned long long)mounts[i].f_bsize;
+        if (sizeBytes < freeBytes) { freeBytes = sizeBytes; }
+        int written = snprintf(buf + used, sizeof(buf) - used, "%s|%s|%s|%llu|%llu\n",
+            device, mount, fstype, sizeBytes, freeBytes);
+        if (written < 0 || (size_t)written >= sizeof(buf) - used) { break; }
+        used += (size_t)written;
+    }
+    return buf;
+#elif defined(__linux__)
+    FILE *file = fopen("/proc/mounts", "r");
+    if (file == NULL) { return ""; }
+    char line[1024];
+    while (fgets(line, sizeof(line), file) != NULL) {
+        char device[256];
+        char mount[256];
+        char fstype[64];
+        if (sscanf(line, "%255s %255s %63s", device, mount, fstype) != 3) {
+            continue;
+        }
+        unsigned long long sizeBytes = 0;
+        unsigned long long freeBytes = 0;
+        struct statvfs info;
+        if (statvfs(mount, &info) == 0) {
+            sizeBytes = (unsigned long long)info.f_blocks * (unsigned long long)info.f_frsize;
+            freeBytes = (unsigned long long)info.f_bavail * (unsigned long long)info.f_frsize;
+            if (sizeBytes < freeBytes) { freeBytes = sizeBytes; }
+        }
+        char safeDevice[256];
+        char safeMount[256];
+        char safeFs[64];
+        xdkc_mount_field(safeDevice, sizeof(safeDevice), device);
+        xdkc_mount_field(safeMount, sizeof(safeMount), mount);
+        xdkc_mount_field(safeFs, sizeof(safeFs), fstype);
+        int written = snprintf(buf + used, sizeof(buf) - used, "%s|%s|%s|%llu|%llu\n",
+            safeDevice, safeMount, safeFs, sizeBytes, freeBytes);
+        if (written < 0 || (size_t)written >= sizeof(buf) - used) { break; }
+        used += (size_t)written;
+    }
+    fclose(file);
+    return buf;
+#else
+    return "";
+#endif
+}
+
+/* ---------- OS identity ---------- */
+
+static const char *xdkc_os_release_value(const char *key) {
+    static char buf[256];
+    FILE *file = fopen("/etc/os-release", "r");
+    if (file == NULL) {
+        file = fopen("/usr/lib/os-release", "r");
+    }
+    if (file == NULL) {
+        return "";
+    }
+    size_t keylen = strlen(key);
+    char line[512];
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (strncmp(line, key, keylen) != 0 || line[keylen] != '=') {
+            continue;
+        }
+        char *value = line + keylen + 1;
+        size_t len = strlen(value);
+        while (len > 0 && (value[len - 1] == '\n' || value[len - 1] == '\r')) {
+            value[len - 1] = 0;
+            len--;
+        }
+        if (len >= 2 && (value[0] == '"' || value[0] == '\'')) {
+            char quote = value[0];
+            if (value[len - 1] == quote) {
+                value[len - 1] = 0;
+                value++;
+            }
+        }
+        snprintf(buf, sizeof(buf), "%s", value);
+        fclose(file);
+        return buf;
+    }
+    fclose(file);
+    return "";
+}
+
+const char *xdkc_os_name(void) {
+#if defined(__APPLE__)
+    return "macOS";
+#elif defined(__linux__)
+    const char *release = xdkc_os_release_value("NAME");
+    if (release[0] != 0) {
+        return release;
+    }
+    static char buf[256];
+    struct utsname u;
+    if (uname(&u) != 0) {
+        return "";
+    }
+    snprintf(buf, sizeof(buf), "%s", u.sysname);
+    return buf;
+#else
+    static char buf[256];
+    struct utsname u;
+    if (uname(&u) != 0) {
+        return "";
+    }
+    snprintf(buf, sizeof(buf), "%s", u.sysname);
+    return buf;
+#endif
+}
+
+const char *xdkc_os_version(void) {
+#if defined(__APPLE__)
+    static char buf[128];
+    size_t len = sizeof(buf) - 1;
+    if (sysctlbyname("kern.osproductversion", buf, &len, NULL, 0) != 0) {
+        return "";
+    }
+    buf[len] = 0;
+    return buf;
+#elif defined(__linux__)
+    const char *release = xdkc_os_release_value("VERSION_ID");
+    if (release[0] != 0) {
+        return release;
+    }
+    return xdkc_os_release_value("VERSION");
+#else
+    return "";
+#endif
+}
+
+const char *xdkc_kernel_version(void) {
+    static char buf[256];
+    struct utsname u;
+    if (uname(&u) != 0) {
+        return "";
+    }
+    snprintf(buf, sizeof(buf), "%s", u.release);
+    return buf;
+}
+
+const char *xdkc_libc_version(void) {
+#if defined(__APPLE__)
+    return "libSystem";
+#elif defined(__linux__) && defined(__GLIBC__)
+    static char buf[64];
+    snprintf(buf, sizeof(buf), "glibc %s", gnu_get_libc_version());
+    return buf;
+#else
+    return "";
+#endif
+}
+
+int32_t xdkc_is_containerized(void) {
+#if defined(__linux__)
+    if (access("/.dockerenv", F_OK) == 0) {
+        return 1;
+    }
+    FILE *file = fopen("/proc/1/cgroup", "r");
+    if (file != NULL) {
+        char line[512];
+        while (fgets(line, sizeof(line), file) != NULL) {
+            if (strstr(line, "docker") != NULL || strstr(line, "kubepods") != NULL ||
+                strstr(line, "containerd") != NULL || strstr(line, "lxc") != NULL ||
+                strstr(line, "podman") != NULL) {
+                fclose(file);
+                return 1;
+            }
+        }
+        fclose(file);
+    }
+    return 0;
+#elif defined(__APPLE__)
+    const char *container = getenv("container");
+    if (container != NULL && container[0] != 0) {
+        return 1;
+    }
+    const char *docker = getenv("DOCKER");
+    if (docker != NULL && docker[0] != 0) {
+        return 1;
+    }
+    return 0;
+#else
+    return 0;
+#endif
 }
 
 const char *xdkc_platform(void) {
@@ -332,6 +932,7 @@ static const uint32_t K256[64] = {
 };
 
 #define ROR32(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
+#define ROL32(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
 
 static void sha256_init(sha256_ctx *c) {
     c->h[0] = 0x6a09e667; c->h[1] = 0xbb67ae85; c->h[2] = 0x3c6ef372; c->h[3] = 0xa54ff53a;
@@ -446,20 +1047,19 @@ static void sha1_block(sha1_ctx *c, const uint8_t *p) {
                ((uint32_t)p[i * 4 + 2] << 8) | (uint32_t)p[i * 4 + 3];
     }
     for (int i = 16; i < 80; i++) {
-        w[i] = ROR32(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+        w[i] = ROL32(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
     }
-    uint32_t a = c->h[0], b = c->h[1], d = c->h[2], e = c->h[3], f = c->h[4];
+    uint32_t a = c->h[0], b = c->h[1], cc = c->h[2], d = c->h[3], e = c->h[4];
     for (int i = 0; i < 80; i++) {
-        uint32_t k, t;
-        if (i < 20)      { k = 0x5a827999; t = (b & d) | (~b & e); }
-        else if (i < 40) { k = 0x6ed9eba1; t = b ^ d ^ e; }
-        else if (i < 60) { k = 0x8f1bbcdc; t = (b & d) | (b & e) | (d & e); }
-        else             { k = 0xca62c1d6; t = b ^ d ^ e; }
-        t = ROR32(a, 5) + t + k + w[i];
-        e = d; d = b; b = ROR32(a, 30); a = t;
-        (void)0;
+        uint32_t f, k;
+        if (i < 20)      { f = (b & cc) | ((~b) & d);          k = 0x5A827999U; }
+        else if (i < 40) { f = b ^ cc ^ d;                     k = 0x6ED9EBA1U; }
+        else if (i < 60) { f = (b & cc) | (b & d) | (cc & d);  k = 0x8F1BBCDCU; }
+        else             { f = b ^ cc ^ d;                     k = 0xCA62C1D6U; }
+        uint32_t t = ROL32(a, 5) + f + e + k + w[i];
+        e = d; d = cc; cc = ROL32(b, 30); b = a; a = t;
     }
-    c->h[0] += a; c->h[1] += b; c->h[2] += d; c->h[3] += e; c->h[4] += f;
+    c->h[0] += a; c->h[1] += b; c->h[2] += cc; c->h[3] += d; c->h[4] += e;
 }
 
 static void sha1_update(sha1_ctx *c, const uint8_t *p, size_t n) {
@@ -536,7 +1136,7 @@ static uint32_t md5_f(uint32_t x, uint32_t y, uint32_t z) { return (x & y) | (~x
 static uint32_t md5_g(uint32_t x, uint32_t y, uint32_t z) { return (x & z) | (y & ~z); }
 static uint32_t md5_h(uint32_t x, uint32_t y, uint32_t z) { return x ^ y ^ z; }
 static uint32_t md5_i(uint32_t x, uint32_t y, uint32_t z) { return y ^ (x | ~z); }
-static uint32_t ROL32(uint32_t x, uint32_t n) { return (x << n) | (x >> (32 - n)); }
+static uint32_t MD5_ROL32(uint32_t x, uint32_t n) { return (x << n) | (x >> (32 - n)); }
 
 static void md5_init(md5_ctx *c) {
     c->a = 0x67452301; c->b = 0xefcdab89; c->c = 0x98badcfe; c->d = 0x10325476;
@@ -578,7 +1178,7 @@ static void md5_block(md5_ctx *c, const uint8_t *p) {
         uint32_t tmp = e;
         e = d;
         d = b;
-        b = b + ROL32(a + f + K[i] + m[g], (uint32_t)R[i]);
+        b = b + MD5_ROL32(a + f + K[i] + m[g], (uint32_t)R[i]);
         a = tmp;
     }
     c->a += a; c->b += b; c->c += d; c->d += e;
@@ -654,7 +1254,7 @@ static const uint64_t K512[80] = {
     0x428a2f98d728ae22ULL, 0x7137449123ef65cdULL, 0xb5c0fbcfec4d3b2fULL, 0xe9b5dba58189dbbcULL,
     0x3956c25bf348b538ULL, 0x59f111f1b605d019ULL, 0x923f82a4af194f9bULL, 0xab1c5ed5da6d8118ULL,
     0xd807aa98a3030242ULL, 0x12835b0145706fbeULL, 0x243185be4ee4b28cULL, 0x550c7dc3d5ffb4e2ULL,
-    0x72be5d74f27b896fULL, 0x80deb1fe3b1696b1ULL, 0x9bdc06a725c71235ULL, 0xc19bf174cf592694ULL,
+    0x72be5d74f27b896fULL, 0x80deb1fe3b1696b1ULL, 0x9bdc06a725c71235ULL, 0xc19bf174cf692694ULL,
     0xe49b69c19ef14ad2ULL, 0xefbe4786384f25e3ULL, 0x0fc19dc68b8cd5b5ULL, 0x240ca1cc77ac9c65ULL,
     0x2de92c6f592b0275ULL, 0x4a7484aa6ea6e483ULL, 0x5cb0a9dcbd41fbd4ULL, 0x76f988da831153b5ULL,
     0x983e5152ee66dfabULL, 0xa831c66d2db43210ULL, 0xb00327c898fb213fULL, 0xbf597fc7beef0ee4ULL,
@@ -940,6 +1540,194 @@ char *xdkc_gzip_decompress_hex(const char *hex, size_t hexlen) {
     char *outhex = hex_encode_alloc(dst, outn);
     free(dst);
     return outhex;
+}
+
+/* ---------- gzip/zlib/deflate 分级与限额（hex 进出） ---------- */
+
+/* 0 = ok；1 = InvalidArgument（超限/空输入）；2 = DataCorrupted。
+ * 每次 compress/decompress 入口重置；单线程使用。 */
+static _Thread_local int32_t g_compress_error = 0;
+
+int32_t xdkc_compress_last_error(void) {
+    return g_compress_error;
+}
+
+static char *compress_hex_level(const char *hex, size_t hexlen, int32_t level, int windowBits) {
+    g_compress_error = 0;
+    if (level < 0 || level > 9) {
+        level = Z_DEFAULT_COMPRESSION;
+    }
+    size_t cap = hexlen / 2 + 64;
+    uint8_t *src = (uint8_t *)malloc(cap);
+    if (src == NULL) {
+        g_compress_error = 2;
+        return NULL;
+    }
+    size_t sn = hex_decode(hex, hexlen, src);
+    z_stream zs;
+    memset(&zs, 0, sizeof(zs));
+    if (deflateInit2(&zs, level, Z_DEFLATED, windowBits, 8, Z_DEFAULT_STRATEGY) != Z_OK) {
+        free(src);
+        g_compress_error = 2;
+        return NULL;
+    }
+    size_t bound = deflateBound(&zs, sn);
+    size_t alloc = bound > 64 ? bound : 64;
+    uint8_t *dst = (uint8_t *)malloc(alloc);
+    if (dst == NULL) {
+        deflateEnd(&zs);
+        free(src);
+        g_compress_error = 2;
+        return NULL;
+    }
+    zs.next_in = src;
+    zs.avail_in = (uInt)sn;
+    zs.next_out = dst;
+    zs.avail_out = (uInt)alloc;
+    int rc = deflate(&zs, Z_FINISH);
+    size_t outn = (rc == Z_STREAM_END) ? zs.total_out : 0;
+    deflateEnd(&zs);
+    free(src);
+    if (outn == 0) {
+        free(dst);
+        g_compress_error = 2;
+        return NULL;
+    }
+    char *outhex = hex_encode_alloc(dst, outn);
+    free(dst);
+    return outhex;
+}
+
+static char *decompress_hex_limited(const char *hex, size_t hexlen, int windowBits, int32_t maxOut) {
+    g_compress_error = 0;
+    size_t sn = hexlen / 2;
+    if (sn == 0) {
+        g_compress_error = 1;
+        char *empty = (char *)malloc(1);
+        if (empty != NULL) {
+            empty[0] = 0;
+        }
+        return empty;
+    }
+    uint8_t *src = (uint8_t *)malloc(sn);
+    if (src == NULL) {
+        g_compress_error = 2;
+        return NULL;
+    }
+    size_t decoded = hex_decode(hex, hexlen, src);
+    if (decoded != sn) {
+        free(src);
+        g_compress_error = 2;
+        return NULL;
+    }
+    z_stream zs;
+    memset(&zs, 0, sizeof(zs));
+    if (inflateInit2(&zs, windowBits) != Z_OK) {
+        free(src);
+        g_compress_error = 2;
+        return NULL;
+    }
+    size_t limit = 0;
+    if (maxOut > 0) {
+        limit = (size_t)maxOut + 1; /* +1 用于区分恰好等于 maxOut 与超限 */
+    }
+    size_t cap = sn * 8 + 256;
+    if (cap < 1024) {
+        cap = 1024;
+    }
+    if (limit > 0 && cap > limit) {
+        cap = limit;
+    }
+    uint8_t *dst = (uint8_t *)malloc(cap);
+    if (dst == NULL) {
+        inflateEnd(&zs);
+        free(src);
+        g_compress_error = 2;
+        return NULL;
+    }
+    zs.next_in = src;
+    zs.avail_in = (uInt)sn;
+    size_t total = 0;
+    int done = 0;
+    while (!done) {
+        if (total >= cap) {
+            if (limit > 0 && cap >= limit) {
+                g_compress_error = 1;
+                break;
+            }
+            size_t next = cap * 2;
+            if (limit > 0 && next > limit) {
+                next = limit;
+            }
+            uint8_t *grown = (uint8_t *)realloc(dst, next);
+            if (grown == NULL) {
+                g_compress_error = 2;
+                break;
+            }
+            dst = grown;
+            cap = next;
+        }
+        zs.next_out = dst + total;
+        zs.avail_out = (uInt)(cap - total);
+        int rc = inflate(&zs, Z_NO_FLUSH);
+        total = cap - zs.avail_out;
+        if (rc == Z_STREAM_END) {
+            done = 1;
+        } else if (rc == Z_OK) {
+            if (total < cap) {
+                /* 输出未满但仍未结束：输入可能耗尽，交给下一轮 Z_BUF_ERROR 判定。 */
+                if (zs.avail_in == 0 && total < cap) {
+                    g_compress_error = 2;
+                    break;
+                }
+            }
+        } else if (rc == Z_BUF_ERROR) {
+            if (zs.avail_in == 0) {
+                g_compress_error = 2;
+                break;
+            }
+        } else {
+            g_compress_error = 2;
+            break;
+        }
+    }
+    inflateEnd(&zs);
+    free(src);
+    if (g_compress_error != 0) {
+        free(dst);
+        char *empty = (char *)malloc(1);
+        if (empty != NULL) {
+            empty[0] = 0;
+        }
+        return empty;
+    }
+    char *outhex = hex_encode_alloc(dst, total);
+    free(dst);
+    return outhex;
+}
+
+char *xdkc_gzip_compress_level_hex(const char *hex, size_t hexlen, int32_t level) {
+    return compress_hex_level(hex, hexlen, level, 15 + 16);
+}
+
+char *xdkc_gzip_decompress_limited_hex(const char *hex, size_t hexlen, int32_t maxOut) {
+    return decompress_hex_limited(hex, hexlen, 15 + 16, maxOut);
+}
+
+char *xdkc_zlib_compress_level_hex(const char *hex, size_t hexlen, int32_t level) {
+    return compress_hex_level(hex, hexlen, level, 15);
+}
+
+char *xdkc_zlib_decompress_limited_hex(const char *hex, size_t hexlen, int32_t maxOut) {
+    return decompress_hex_limited(hex, hexlen, 15, maxOut);
+}
+
+char *xdkc_deflate_compress_level_hex(const char *hex, size_t hexlen, int32_t level) {
+    return compress_hex_level(hex, hexlen, level, -15);
+}
+
+char *xdkc_deflate_decompress_limited_hex(const char *hex, size_t hexlen, int32_t maxOut) {
+    return decompress_hex_limited(hex, hexlen, -15, maxOut);
 }
 
 /* ---------- 浮点位模式（BinaryWriter/Reader 用） ---------- */

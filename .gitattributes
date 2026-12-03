@@ -22,3 +22,15 @@ src/toolchain/xnull-build.sh text eol=lf
 *.ico       binary
 *.pdf       binary
 *.a         binary
+
+# 自举种子：由 src/mini/main.x 生成、cc 可直接编译。
+# 保留入库的理由是"无网也能自举"；但它不该出现在 review diff 里：
+# -diff 让 git diff 只显示"文件被重写"，不展开 1 MB 正文；
+# linguist-generated 让语言统计与高亮把它当生成物。
+src/mini/bin/mini.c  -diff linguist-generated=true
+src/mini/bin/mini     binary
+
+# 期望输出固定 LF（编译器输出即 LF，Windows 检出不得改写）
+src/mini/tests/**/*.out  text eol=lf
+src/mini/tests/**/*.exp  text eol=lf
+src/mini/tests/**/*.err  text eol=lf

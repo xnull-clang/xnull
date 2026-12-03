@@ -1,0 +1,3 @@
+src/mini/tests/diagnostics/multi_error.x:4:5: [SEM-003] cannot initialize Int with String
+src/mini/tests/diagnostics/multi_error.x:5:5: [SEM-005] unknown type: NoSuchType
+src/mini/tests/diagnostics/multi_error.x:6:13: [SEM-001] undefined symbol: d

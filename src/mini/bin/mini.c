@@ -390,6 +390,7 @@ static void xn_Cls_AnnotationChecker_roCheckMembers(xn_Cls_AnnotationChecker *se
 static void xn_Cls_AnnotationChecker_check(xn_Cls_AnnotationChecker *self);
 static xn_Cls_Checker *xn_Cls_Checker_new(rt_string * file, xn_Cls_AstNode * program);
 static int xn_Cls_Checker_hasError(xn_Cls_Checker *self);
+static int xn_Cls_Checker_tooManyErrors(xn_Cls_Checker *self);
 static void xn_Cls_Checker_fail(xn_Cls_Checker *self, rt_string * code, rt_string * msg, xn_Cls_AstNode * n);
 static int xn_Cls_Checker_isFunctionType(xn_Cls_Checker *self, rt_string * ty);
 static rt_string * xn_Cls_Checker_fnRetType(xn_Cls_Checker *self, rt_string * ty);
@@ -963,6 +964,7 @@ struct xn_Cls_Checker {
   xn_arr_s * methodRets;
   xn_arr_s * methodParams;
   xn_arr_o * warnings;
+  xn_arr_o * errors;
   rt_string * error;
   rt_string * errorCode;
   int64_t errorLine;
@@ -6651,6 +6653,7 @@ static xn_Cls_Checker *xn_Cls_Checker_new(rt_string * file, xn_Cls_AstNode * pro
   xn_obj->methodRets = xn_arr_s_new(4);
   xn_obj->methodParams = xn_arr_s_new(4);
   xn_obj->warnings = xn_arr_o_new(4);
+  xn_obj->errors = xn_arr_o_new(4);
   xn_obj->error = rt_string_from_c("");
   xn_obj->errorCode = rt_string_from_c("");
   xn_obj->errorLine = 0;
@@ -6677,6 +6680,7 @@ static xn_Cls_Checker *xn_Cls_Checker_new(rt_string * file, xn_Cls_AstNode * pro
   self->methodRets = xn_arr_s_new(0);
   self->methodParams = xn_arr_s_new(0);
   self->warnings = xn_arr_o_new(0);
+  self->errors = xn_arr_o_new(0);
   self->error = rt_string_from_c("");
   self->errorCode = rt_string_from_c("");
   self->errorLine = 1;
@@ -6687,6 +6691,7 @@ static xn_Cls_Checker *xn_Cls_Checker_new(rt_string * file, xn_Cls_AstNode * pro
 }
 
 static int xn_Cls_Checker_hasError(xn_Cls_Checker *self);
+static int xn_Cls_Checker_tooManyErrors(xn_Cls_Checker *self);
 static void xn_Cls_Checker_fail(xn_Cls_Checker *self, rt_string * code, rt_string * msg, xn_Cls_AstNode * n);
 static int xn_Cls_Checker_isFunctionType(xn_Cls_Checker *self, rt_string * ty);
 static rt_string * xn_Cls_Checker_fnRetType(xn_Cls_Checker *self, rt_string * ty);
@@ -6763,7 +6768,14 @@ static int xn_Cls_Checker_hasError(xn_Cls_Checker *self) {
   return (!xn_str_eq(self->error, rt_string_from_c("")));
 }
 
+static int xn_Cls_Checker_tooManyErrors(xn_Cls_Checker *self) {
+  return (((int64_t)self->errors->len) >= 8);
+}
+
 static void xn_Cls_Checker_fail(xn_Cls_Checker *self, rt_string * code, rt_string * msg, xn_Cls_AstNode * n) {
+  if ((((int64_t)self->errors->len) < 32)) {
+    xn_arr_o_push(self->errors, xn_Cls_AnnotationDiag_new(code, msg, n->line, n->col));
+  }
   if (xn_str_eq(self->error, rt_string_from_c(""))) {
     self->error = msg;
     self->errorCode = code;
@@ -7374,7 +7386,7 @@ static void xn_Cls_Checker_check(xn_Cls_Checker *self) {
   }
   xn_Cls_Checker_collect(self);
   int64_t i = xn_int_wrap(0);
-  while (((i < ((int64_t)self->program->kids->len)) && (!xn_Cls_Checker_hasError(self)))) {
+  while (((i < ((int64_t)self->program->kids->len)) && (!xn_Cls_Checker_tooManyErrors(self)))) {
     xn_Cls_AstNode * n = ((xn_Cls_AstNode *)xn_arr_o_get(self->program->kids, i));
     if (xn_str_eq(n->kind, rt_string_from_c("Func"))) {
       xn_Cls_Checker_checkFunc(self, n);
@@ -7384,7 +7396,7 @@ static void xn_Cls_Checker_check(xn_Cls_Checker *self) {
     }
     i = xn_int_wrap((i + 1));
   }
-  if (xn_Cls_Checker_hasError(self)) {
+  if (xn_Cls_Checker_tooManyErrors(self)) {
     return;
   }
   xn_Cls_Checker_checkIsTargets(self, self->program);
@@ -7394,7 +7406,7 @@ static void xn_Cls_Checker_checkClass(xn_Cls_Checker *self, xn_Cls_AstNode * cls
   self->curClass = cls->text;
   int64_t deinitCount = xn_int_wrap(0);
   int64_t i = xn_int_wrap(0);
-  while (((i < ((int64_t)cls->kids->len)) && (!xn_Cls_Checker_hasError(self)))) {
+  while (((i < ((int64_t)cls->kids->len)) && (!xn_Cls_Checker_tooManyErrors(self)))) {
     xn_Cls_AstNode * k = ((xn_Cls_AstNode *)xn_arr_o_get(cls->kids, i));
     if (xn_str_eq(k->kind, rt_string_from_c("Deinit"))) {
       deinitCount = xn_int_wrap((deinitCount + 1));
@@ -7442,7 +7454,7 @@ static void xn_Cls_Checker_checkFunc(xn_Cls_Checker *self, xn_Cls_AstNode * fn) 
   }
   int64_t mark = xn_int_wrap(((int64_t)self->vars->len));
   int64_t i = xn_int_wrap(0);
-  while (((i < ((int64_t)fn->kids->len)) && (!xn_Cls_Checker_hasError(self)))) {
+  while (((i < ((int64_t)fn->kids->len)) && (!xn_Cls_Checker_tooManyErrors(self)))) {
     xn_Cls_AstNode * k = ((xn_Cls_AstNode *)xn_arr_o_get(fn->kids, i));
     if (xn_str_eq(k->kind, rt_string_from_c("Param"))) {
       xn_arr_s * parts = xn_str_split(k->text, rt_string_from_c(" "));
@@ -7473,7 +7485,7 @@ static void xn_Cls_Checker_checkFunc(xn_Cls_Checker *self, xn_Cls_AstNode * fn) 
 static void xn_Cls_Checker_checkBlock(xn_Cls_Checker *self, xn_Cls_AstNode * block) {
   int64_t mark = xn_int_wrap(((int64_t)self->vars->len));
   int64_t i = xn_int_wrap(0);
-  while (((i < ((int64_t)block->kids->len)) && (!xn_Cls_Checker_hasError(self)))) {
+  while (((i < ((int64_t)block->kids->len)) && (!xn_Cls_Checker_tooManyErrors(self)))) {
     xn_Cls_Checker_checkStmt(self, ((xn_Cls_AstNode *)xn_arr_o_get(block->kids, i)));
     i = xn_int_wrap((i + 1));
   }
@@ -7547,7 +7559,7 @@ static void xn_Cls_Checker_checkStmt(xn_Cls_Checker *self, xn_Cls_AstNode * st) 
     int64_t si = xn_int_wrap(1);
     int hasDefault = 0;
     xn_arr_s *covered = xn_arr_s_new(0);
-    while (((si < ((int64_t)st->kids->len)) && (!xn_Cls_Checker_hasError(self)))) {
+    while (((si < ((int64_t)st->kids->len)) && (!xn_Cls_Checker_tooManyErrors(self)))) {
       xn_Cls_AstNode * clause = ((xn_Cls_AstNode *)xn_arr_o_get(st->kids, si));
       if (xn_str_eq(clause->kind, rt_string_from_c("Case"))) {
         if ((((int64_t)clause->kids->len) < 2)) {
@@ -8614,7 +8626,7 @@ static rt_string * xn_Cls_Checker_checkMethodCall(xn_Cls_Checker *self, xn_Cls_A
         return rt_string_from_c("Error");
       }
       int64_t pai = xn_int_wrap(0);
-      while (((pai < argc) && (!xn_Cls_Checker_hasError(self)))) {
+      while (((pai < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
         rt_string * pat = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, xn_int_wrap((pai + 1)))), xn_arr_s_get(pwant, pai));
         if (((!xn_str_eq(pat, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(pwant, pai), pat)))) {
           xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t655 = ({ rt_string *xn_t653 = ({ rt_string *xn_t651 = ({ rt_string *xn_t649 = ({ rt_string *xn_t647 = ({ rt_string *xn_t645 = ({ rt_string *xn_t643 = rt_string_from_c("argument "); rt_string *xn_t644 = xn_str_int(xn_int_wrap((pai + 1))); xn_concat(xn_t643, xn_t644); }); rt_string *xn_t646 = rt_string_from_c(" of "); xn_concat(xn_t645, xn_t646); }); rt_string *xn_t648 = mth; xn_concat(xn_t647, xn_t648); }); rt_string *xn_t650 = rt_string_from_c(": expected "); xn_concat(xn_t649, xn_t650); }); rt_string *xn_t652 = xn_arr_s_get(pwant, pai); xn_concat(xn_t651, xn_t652); }); rt_string *xn_t654 = rt_string_from_c(", got "); xn_concat(xn_t653, xn_t654); }); rt_string *xn_t656 = pat; xn_concat(xn_t655, xn_t656); }), n);
@@ -8643,7 +8655,7 @@ static rt_string * xn_Cls_Checker_checkMethodCall(xn_Cls_Checker *self, xn_Cls_A
     return rt_string_from_c("Error");
   }
   int64_t ai = xn_int_wrap(0);
-  while (((ai < argc) && (!xn_Cls_Checker_hasError(self)))) {
+  while (((ai < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
     rt_string * at = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, xn_int_wrap((ai + 1)))), xn_arr_s_get(want, ai));
     if (((!xn_str_eq(at, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(want, ai), at)))) {
       xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t687 = ({ rt_string *xn_t685 = ({ rt_string *xn_t683 = ({ rt_string *xn_t681 = ({ rt_string *xn_t679 = ({ rt_string *xn_t677 = ({ rt_string *xn_t675 = rt_string_from_c("argument "); rt_string *xn_t676 = xn_str_int(xn_int_wrap((ai + 1))); xn_concat(xn_t675, xn_t676); }); rt_string *xn_t678 = rt_string_from_c(" of "); xn_concat(xn_t677, xn_t678); }); rt_string *xn_t680 = mth; xn_concat(xn_t679, xn_t680); }); rt_string *xn_t682 = rt_string_from_c(": expected "); xn_concat(xn_t681, xn_t682); }); rt_string *xn_t684 = xn_arr_s_get(want, ai); xn_concat(xn_t683, xn_t684); }); rt_string *xn_t686 = rt_string_from_c(", got "); xn_concat(xn_t685, xn_t686); }); rt_string *xn_t688 = at; xn_concat(xn_t687, xn_t688); }), n);
@@ -9205,7 +9217,7 @@ static rt_string * xn_Cls_Checker_checkCall(xn_Cls_Checker *self, xn_Cls_AstNode
           return rt_string_from_c("Error");
         }
         int64_t pai = xn_int_wrap(0);
-        while (((pai < argc) && (!xn_Cls_Checker_hasError(self)))) {
+        while (((pai < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
           rt_string * pat = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, pai)), xn_arr_s_get(pwant, pai));
           if (((!xn_str_eq(pat, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(pwant, pai), pat)))) {
             xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t809 = ({ rt_string *xn_t807 = ({ rt_string *xn_t805 = ({ rt_string *xn_t803 = ({ rt_string *xn_t801 = ({ rt_string *xn_t799 = ({ rt_string *xn_t797 = rt_string_from_c("argument "); rt_string *xn_t798 = xn_str_int(xn_int_wrap((pai + 1))); xn_concat(xn_t797, xn_t798); }); rt_string *xn_t800 = rt_string_from_c(" of "); xn_concat(xn_t799, xn_t800); }); rt_string *xn_t802 = mth; xn_concat(xn_t801, xn_t802); }); rt_string *xn_t804 = rt_string_from_c(": expected "); xn_concat(xn_t803, xn_t804); }); rt_string *xn_t806 = xn_arr_s_get(pwant, pai); xn_concat(xn_t805, xn_t806); }); rt_string *xn_t808 = rt_string_from_c(", got "); xn_concat(xn_t807, xn_t808); }); rt_string *xn_t810 = pat; xn_concat(xn_t809, xn_t810); }), n);
@@ -9223,7 +9235,7 @@ static rt_string * xn_Cls_Checker_checkCall(xn_Cls_Checker *self, xn_Cls_AstNode
         return rt_string_from_c("Error");
       }
       int64_t ai = xn_int_wrap(0);
-      while (((ai < argc) && (!xn_Cls_Checker_hasError(self)))) {
+      while (((ai < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
         rt_string * at = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, ai)), xn_arr_s_get(want, ai));
         if (((!xn_str_eq(at, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(want, ai), at)))) {
           xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t831 = ({ rt_string *xn_t829 = ({ rt_string *xn_t827 = ({ rt_string *xn_t825 = ({ rt_string *xn_t823 = ({ rt_string *xn_t821 = ({ rt_string *xn_t819 = rt_string_from_c("argument "); rt_string *xn_t820 = xn_str_int(xn_int_wrap((ai + 1))); xn_concat(xn_t819, xn_t820); }); rt_string *xn_t822 = rt_string_from_c(" of "); xn_concat(xn_t821, xn_t822); }); rt_string *xn_t824 = mth; xn_concat(xn_t823, xn_t824); }); rt_string *xn_t826 = rt_string_from_c(": expected "); xn_concat(xn_t825, xn_t826); }); rt_string *xn_t828 = xn_arr_s_get(want, ai); xn_concat(xn_t827, xn_t828); }); rt_string *xn_t830 = rt_string_from_c(", got "); xn_concat(xn_t829, xn_t830); }); rt_string *xn_t832 = at; xn_concat(xn_t831, xn_t832); }), n);
@@ -9251,7 +9263,7 @@ static rt_string * xn_Cls_Checker_checkCall(xn_Cls_Checker *self, xn_Cls_AstNode
       return rt_string_from_c("Error");
     }
     int64_t ai = xn_int_wrap(0);
-    while (((ai < argc) && (!xn_Cls_Checker_hasError(self)))) {
+    while (((ai < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
       rt_string * at = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, ai)), xn_arr_s_get(want, ai));
       if (((!xn_str_eq(at, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(want, ai), at)))) {
         xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t863 = ({ rt_string *xn_t861 = ({ rt_string *xn_t859 = ({ rt_string *xn_t857 = ({ rt_string *xn_t855 = ({ rt_string *xn_t853 = ({ rt_string *xn_t851 = rt_string_from_c("argument "); rt_string *xn_t852 = xn_str_int(xn_int_wrap((ai + 1))); xn_concat(xn_t851, xn_t852); }); rt_string *xn_t854 = rt_string_from_c(" of "); xn_concat(xn_t853, xn_t854); }); rt_string *xn_t856 = mth; xn_concat(xn_t855, xn_t856); }); rt_string *xn_t858 = rt_string_from_c(": expected "); xn_concat(xn_t857, xn_t858); }); rt_string *xn_t860 = xn_arr_s_get(want, ai); xn_concat(xn_t859, xn_t860); }); rt_string *xn_t862 = rt_string_from_c(", got "); xn_concat(xn_t861, xn_t862); }); rt_string *xn_t864 = at; xn_concat(xn_t863, xn_t864); }), n);
@@ -9313,7 +9325,7 @@ static rt_string * xn_Cls_Checker_checkCall(xn_Cls_Checker *self, xn_Cls_AstNode
       return rt_string_from_c("Error");
     }
     int64_t ai = xn_int_wrap(0);
-    while (((ai < argc) && (!xn_Cls_Checker_hasError(self)))) {
+    while (((ai < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
       rt_string * at = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, ai)), xn_arr_s_get(want, ai));
       if (((!xn_str_eq(at, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(want, ai), at)))) {
         xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t889 = ({ rt_string *xn_t887 = ({ rt_string *xn_t885 = ({ rt_string *xn_t883 = ({ rt_string *xn_t881 = ({ rt_string *xn_t879 = ({ rt_string *xn_t877 = rt_string_from_c("argument "); rt_string *xn_t878 = xn_str_int(xn_int_wrap((ai + 1))); xn_concat(xn_t877, xn_t878); }); rt_string *xn_t880 = rt_string_from_c(" of "); xn_concat(xn_t879, xn_t880); }); rt_string *xn_t882 = n->text; xn_concat(xn_t881, xn_t882); }); rt_string *xn_t884 = rt_string_from_c(": expected "); xn_concat(xn_t883, xn_t884); }); rt_string *xn_t886 = xn_arr_s_get(want, ai); xn_concat(xn_t885, xn_t886); }); rt_string *xn_t888 = rt_string_from_c(", got "); xn_concat(xn_t887, xn_t888); }); rt_string *xn_t890 = at; xn_concat(xn_t889, xn_t890); }), n);
@@ -9341,7 +9353,7 @@ static rt_string * xn_Cls_Checker_checkCall(xn_Cls_Checker *self, xn_Cls_AstNode
     return rt_string_from_c("Error");
   }
   int64_t i = xn_int_wrap(0);
-  while (((i < argc) && (!xn_Cls_Checker_hasError(self)))) {
+  while (((i < argc) && (!xn_Cls_Checker_tooManyErrors(self)))) {
     rt_string * at = xn_Cls_Checker_argType(self, ((xn_Cls_AstNode *)xn_arr_o_get(n->kids, i)), xn_arr_s_get(want, i));
     if (((!xn_str_eq(at, rt_string_from_c("Error"))) && (!xn_Cls_Checker_isAssignable(self, xn_arr_s_get(want, i), at)))) {
       xn_Cls_Checker_fail(self, rt_string_from_c("SEM-003"), ({ rt_string *xn_t917 = ({ rt_string *xn_t915 = ({ rt_string *xn_t913 = ({ rt_string *xn_t911 = ({ rt_string *xn_t909 = ({ rt_string *xn_t907 = ({ rt_string *xn_t905 = rt_string_from_c("argument "); rt_string *xn_t906 = xn_str_int(xn_int_wrap((i + 1))); xn_concat(xn_t905, xn_t906); }); rt_string *xn_t908 = rt_string_from_c(" of "); xn_concat(xn_t907, xn_t908); }); rt_string *xn_t910 = n->text; xn_concat(xn_t909, xn_t910); }); rt_string *xn_t912 = rt_string_from_c(": expected "); xn_concat(xn_t911, xn_t912); }); rt_string *xn_t914 = xn_arr_s_get(want, i); xn_concat(xn_t913, xn_t914); }); rt_string *xn_t916 = rt_string_from_c(", got "); xn_concat(xn_t915, xn_t916); }); rt_string *xn_t918 = at; xn_concat(xn_t917, xn_t918); }), n);
@@ -19373,7 +19385,12 @@ static int64_t xn_main(xn_arr_s * args) {
       wi = xn_int_wrap((wi + 1));
     }
     if (xn_Cls_Checker_hasError(c)) {
-      xn_print_str(({ rt_string *xn_t5665 = ({ rt_string *xn_t5663 = ({ rt_string *xn_t5661 = ({ rt_string *xn_t5659 = ({ rt_string *xn_t5657 = ({ rt_string *xn_t5655 = ({ rt_string *xn_t5653 = ({ rt_string *xn_t5651 = xn_arr_s_get(args, 1); rt_string *xn_t5652 = rt_string_from_c(":"); xn_concat(xn_t5651, xn_t5652); }); rt_string *xn_t5654 = xn_str_int(c->errorLine); xn_concat(xn_t5653, xn_t5654); }); rt_string *xn_t5656 = rt_string_from_c(":"); xn_concat(xn_t5655, xn_t5656); }); rt_string *xn_t5658 = xn_str_int(c->errorCol); xn_concat(xn_t5657, xn_t5658); }); rt_string *xn_t5660 = rt_string_from_c(": ["); xn_concat(xn_t5659, xn_t5660); }); rt_string *xn_t5662 = c->errorCode; xn_concat(xn_t5661, xn_t5662); }); rt_string *xn_t5664 = rt_string_from_c("] "); xn_concat(xn_t5663, xn_t5664); }); rt_string *xn_t5666 = c->error; xn_concat(xn_t5665, xn_t5666); }));
+      int64_t ei = xn_int_wrap(0);
+      while ((ei < ((int64_t)c->errors->len))) {
+        xn_Cls_AnnotationDiag * d = ((xn_Cls_AnnotationDiag *)xn_arr_o_get(c->errors, ei));
+        xn_print_str(({ rt_string *xn_t5665 = ({ rt_string *xn_t5663 = ({ rt_string *xn_t5661 = ({ rt_string *xn_t5659 = ({ rt_string *xn_t5657 = ({ rt_string *xn_t5655 = ({ rt_string *xn_t5653 = ({ rt_string *xn_t5651 = xn_arr_s_get(args, 1); rt_string *xn_t5652 = rt_string_from_c(":"); xn_concat(xn_t5651, xn_t5652); }); rt_string *xn_t5654 = xn_str_int(d->line); xn_concat(xn_t5653, xn_t5654); }); rt_string *xn_t5656 = rt_string_from_c(":"); xn_concat(xn_t5655, xn_t5656); }); rt_string *xn_t5658 = xn_str_int(d->col); xn_concat(xn_t5657, xn_t5658); }); rt_string *xn_t5660 = rt_string_from_c(": ["); xn_concat(xn_t5659, xn_t5660); }); rt_string *xn_t5662 = d->code; xn_concat(xn_t5661, xn_t5662); }); rt_string *xn_t5664 = rt_string_from_c("] "); xn_concat(xn_t5663, xn_t5664); }); rt_string *xn_t5666 = d->msg; xn_concat(xn_t5665, xn_t5666); }));
+        ei = xn_int_wrap((ei + 1));
+      }
       return xn_int_wrap(1);
     }
     xn_print_str(rt_string_from_c("sema ok"));
@@ -19411,7 +19428,12 @@ static int64_t xn_main(xn_arr_s * args) {
       wi = xn_int_wrap((wi + 1));
     }
     if (xn_Cls_Checker_hasError(c)) {
-      xn_print_str(({ rt_string *xn_t5703 = ({ rt_string *xn_t5701 = ({ rt_string *xn_t5699 = ({ rt_string *xn_t5697 = ({ rt_string *xn_t5695 = ({ rt_string *xn_t5693 = ({ rt_string *xn_t5691 = ({ rt_string *xn_t5689 = xn_arr_s_get(args, 1); rt_string *xn_t5690 = rt_string_from_c(":"); xn_concat(xn_t5689, xn_t5690); }); rt_string *xn_t5692 = xn_str_int(c->errorLine); xn_concat(xn_t5691, xn_t5692); }); rt_string *xn_t5694 = rt_string_from_c(":"); xn_concat(xn_t5693, xn_t5694); }); rt_string *xn_t5696 = xn_str_int(c->errorCol); xn_concat(xn_t5695, xn_t5696); }); rt_string *xn_t5698 = rt_string_from_c(": ["); xn_concat(xn_t5697, xn_t5698); }); rt_string *xn_t5700 = c->errorCode; xn_concat(xn_t5699, xn_t5700); }); rt_string *xn_t5702 = rt_string_from_c("] "); xn_concat(xn_t5701, xn_t5702); }); rt_string *xn_t5704 = c->error; xn_concat(xn_t5703, xn_t5704); }));
+      int64_t ei = xn_int_wrap(0);
+      while ((ei < ((int64_t)c->errors->len))) {
+        xn_Cls_AnnotationDiag * d = ((xn_Cls_AnnotationDiag *)xn_arr_o_get(c->errors, ei));
+        xn_print_str(({ rt_string *xn_t5703 = ({ rt_string *xn_t5701 = ({ rt_string *xn_t5699 = ({ rt_string *xn_t5697 = ({ rt_string *xn_t5695 = ({ rt_string *xn_t5693 = ({ rt_string *xn_t5691 = ({ rt_string *xn_t5689 = xn_arr_s_get(args, 1); rt_string *xn_t5690 = rt_string_from_c(":"); xn_concat(xn_t5689, xn_t5690); }); rt_string *xn_t5692 = xn_str_int(d->line); xn_concat(xn_t5691, xn_t5692); }); rt_string *xn_t5694 = rt_string_from_c(":"); xn_concat(xn_t5693, xn_t5694); }); rt_string *xn_t5696 = xn_str_int(d->col); xn_concat(xn_t5695, xn_t5696); }); rt_string *xn_t5698 = rt_string_from_c(": ["); xn_concat(xn_t5697, xn_t5698); }); rt_string *xn_t5700 = d->code; xn_concat(xn_t5699, xn_t5700); }); rt_string *xn_t5702 = rt_string_from_c("] "); xn_concat(xn_t5701, xn_t5702); }); rt_string *xn_t5704 = d->msg; xn_concat(xn_t5703, xn_t5704); }));
+        ei = xn_int_wrap((ei + 1));
+      }
       return xn_int_wrap(1);
     }
     xn_Cls_CGen * g = xn_Cls_CGen_new(program, ffiNames, ffiCNames, ffiRets, ffiParamSpecs, ffiErrParams, ffiErrRets);

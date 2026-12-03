@@ -24,3 +24,6 @@ __pycache__/
 /docs/zh/
 /LOCAL_RULES.md
 /.agent/
+
+# 门禁用的编译器副本（由 src/mini/build.sh 生成）
+src/mini/mini

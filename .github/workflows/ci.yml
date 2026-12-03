@@ -44,7 +44,7 @@ jobs:
       - name: Language and core gates
         run: |
           set -e
-          for t in lex parser sema codegen class flow array containers result defer \
+          for t in diagnostics lex parser sema codegen class flow array containers result defer \
                    check ffi resources object_list generics ref m6_4 m7_sys m8 xdk_core; do
             echo "== $t"
             ./src/mini/tests/$t.sh
@@ -60,6 +60,8 @@ jobs:
           python3 src/toolchain/check_annotation_surface.py docs/design
           python3 src/toolchain/check_error_codes.py
           python3 src/toolchain/check_layers.py
+          python3 src/toolchain/check_doc_counts.py
+          python3 src/toolchain/check_file_size.py
           git diff --check
 
   # 全量场景（xdk2 单机约 700–900 s），夜间跑，不阻塞 PR。

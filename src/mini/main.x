@@ -4992,6 +4992,7 @@ class Checker {
     final List<String> methodRets
     final List<String> methodParams
     final List<AnnotationDiag> warnings
+    final List<AnnotationDiag> errors
     String error
     String errorCode
     Int errorLine
@@ -5019,6 +5020,7 @@ class Checker {
         self.methodRets = []
         self.methodParams = []
         self.warnings = []
+        self.errors = []
         self.error = ""
         self.errorCode = ""
         self.errorLine = 1
@@ -5031,7 +5033,17 @@ class Checker {
         return self.error != ""
     }
 
+    // 多诊断的节流闸：报到 8 条就停，避免"未知类型"引发的错误瀑布。
+    Bool tooManyErrors() {
+        return self.errors.length() >= 8
+    }
+
     Void fail(String code, String msg, AstNode n) {
+        // 多诊断：一条不吞后续。首条仍写进 error/errorCode 供旧调用方使用；
+        // 上限 32 条，避免一个坏文件刷屏或把后续无穷错误放大。
+        if self.errors.length() < 32 {
+            self.errors.push(new AnnotationDiag(code, msg, n.line, n.col))
+        }
         if self.error == "" {
             self.error = msg
             self.errorCode = code
@@ -5640,7 +5652,7 @@ class Checker {
         }
         self.collect()
         Int i = 0
-        while i < self.program.kids.length() && !self.hasError() {
+        while i < self.program.kids.length() && !self.tooManyErrors() {
             AstNode n = self.program.kids.get(i)
             if n.kind == "Func" {
                 self.checkFunc(n)
@@ -5651,7 +5663,7 @@ class Checker {
             }
             i = i + 1
         }
-        if self.hasError() {
+        if self.tooManyErrors() {
             return
         }
         self.checkIsTargets(self.program)
@@ -5661,7 +5673,7 @@ class Checker {
         self.curClass = cls.text
         Int deinitCount = 0
         Int i = 0
-        while i < cls.kids.length() && !self.hasError() {
+        while i < cls.kids.length() && !self.tooManyErrors() {
             AstNode k = cls.kids.get(i)
             if k.kind == "Deinit" {
                 deinitCount = deinitCount + 1
@@ -5705,7 +5717,7 @@ class Checker {
         }
         Int mark = self.vars.length()
         Int i = 0
-        while i < fn.kids.length() && !self.hasError() {
+        while i < fn.kids.length() && !self.tooManyErrors() {
             AstNode k = fn.kids.get(i)
             if k.kind == "Param" {
                 List<String> parts = k.text.split(" ")
@@ -5731,7 +5743,7 @@ class Checker {
     Void checkBlock(AstNode block) {
         Int mark = self.vars.length()
         Int i = 0
-        while i < block.kids.length() && !self.hasError() {
+        while i < block.kids.length() && !self.tooManyErrors() {
             self.checkStmt(block.kids.get(i))
             i = i + 1
         }
@@ -5805,7 +5817,7 @@ class Checker {
             Int si = 1
             Bool hasDefault = false
             List<String> covered = []
-            while si < st.kids.length() && !self.hasError() {
+            while si < st.kids.length() && !self.tooManyErrors() {
                 AstNode clause = st.kids.get(si)
                 if clause.kind == "Case" {
                     if clause.kids.length() < 2 {
@@ -6817,7 +6829,7 @@ class Checker {
                     return "Error"
                 }
                 Int pai = 0
-                while pai < argc && !self.hasError() {
+                while pai < argc && !self.tooManyErrors() {
                     String pat = self.argType(n.kids.get(pai + 1), pwant.get(pai))
                     if pat != "Error" && !self.isAssignable(pwant.get(pai), pat) {
                         self.fail("SEM-003", "argument " + str(pai + 1) + " of " + mth + ": expected " + pwant.get(pai) + ", got " + pat, n)
@@ -6846,7 +6858,7 @@ class Checker {
             return "Error"
         }
         Int ai = 0
-        while ai < argc && !self.hasError() {
+        while ai < argc && !self.tooManyErrors() {
             String at = self.argType(n.kids.get(ai + 1), want.get(ai))
             if at != "Error" && !self.isAssignable(want.get(ai), at) {
                 self.fail("SEM-003", "argument " + str(ai + 1) + " of " + mth + ": expected " + want.get(ai) + ", got " + at, n)
@@ -7331,7 +7343,7 @@ class Checker {
                         return "Error"
                     }
                     Int pai = 0
-                    while pai < argc && !self.hasError() {
+                    while pai < argc && !self.tooManyErrors() {
                         String pat = self.argType(n.kids.get(pai), pwant.get(pai))
                         if pat != "Error" && !self.isAssignable(pwant.get(pai), pat) {
                             self.fail("SEM-003", "argument " + str(pai + 1) + " of " + mth + ": expected " + pwant.get(pai) + ", got " + pat, n)
@@ -7349,7 +7361,7 @@ class Checker {
                     return "Error"
                 }
                 Int ai = 0
-                while ai < argc && !self.hasError() {
+                while ai < argc && !self.tooManyErrors() {
                     String at = self.argType(n.kids.get(ai), want.get(ai))
                     if at != "Error" && !self.isAssignable(want.get(ai), at) {
                         self.fail("SEM-003", "argument " + str(ai + 1) + " of " + mth + ": expected " + want.get(ai) + ", got " + at, n)
@@ -7377,7 +7389,7 @@ class Checker {
                 return "Error"
             }
             Int ai = 0
-            while ai < argc && !self.hasError() {
+            while ai < argc && !self.tooManyErrors() {
                 String at = self.argType(n.kids.get(ai), want.get(ai))
                 if at != "Error" && !self.isAssignable(want.get(ai), at) {
                     self.fail("SEM-003", "argument " + str(ai + 1) + " of " + mth + ": expected " + want.get(ai) + ", got " + at, n)
@@ -7437,7 +7449,7 @@ class Checker {
                 return "Error"
             }
             Int ai = 0
-            while ai < argc && !self.hasError() {
+            while ai < argc && !self.tooManyErrors() {
                 String at = self.argType(n.kids.get(ai), want.get(ai))
                 if at != "Error" && !self.isAssignable(want.get(ai), at) {
                     self.fail("SEM-003", "argument " + str(ai + 1) + " of " + n.text + ": expected " + want.get(ai) + ", got " + at, n)
@@ -7465,7 +7477,7 @@ class Checker {
             return "Error"
         }
         Int i = 0
-        while i < argc && !self.hasError() {
+        while i < argc && !self.tooManyErrors() {
             String at = self.argType(n.kids.get(i), want.get(i))
             if at != "Error" && !self.isAssignable(want.get(i), at) {
                 self.fail("SEM-003", "argument " + str(i + 1) + " of " + n.text + ": expected " + want.get(i) + ", got " + at, n)
@@ -16513,7 +16525,12 @@ static Int main(String[] args) {
             wi = wi + 1
         }
         if c.hasError() {
-            print(args[1] + ":" + str(c.errorLine) + ":" + str(c.errorCol) + ": [" + c.errorCode + "] " + c.error)
+            Int ei = 0
+            while ei < c.errors.length() {
+                AnnotationDiag d = c.errors.get(ei)
+                print(args[1] + ":" + str(d.line) + ":" + str(d.col) + ": [" + d.code + "] " + d.msg)
+                ei = ei + 1
+            }
             return 1
         }
         print("sema ok")
@@ -16551,7 +16568,13 @@ static Int main(String[] args) {
             wi = wi + 1
         }
         if c.hasError() {
-            print(args[1] + ":" + str(c.errorLine) + ":" + str(c.errorCol) + ": [" + c.errorCode + "] " + c.error)
+            // 语义错误必须是硬门：一条都不进 codegen。
+            Int ei = 0
+            while ei < c.errors.length() {
+                AnnotationDiag d = c.errors.get(ei)
+                print(args[1] + ":" + str(d.line) + ":" + str(d.col) + ": [" + d.code + "] " + d.msg)
+                ei = ei + 1
+            }
             return 1
         }
         CGen g = new CGen(program, ffiNames, ffiCNames, ffiRets, ffiParamSpecs, ffiErrParams, ffiErrRets)

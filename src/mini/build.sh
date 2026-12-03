@@ -25,7 +25,15 @@ if ! cc -D_GNU_SOURCE -std=gnu11 -Werror=implicit-function-declaration -O2 -pthr
     echo "mini: self-host compile failed; existing compiler left untouched" >&2
     rm -f "$TMPC" "$NEWBIN" "$SEED"; exit 1
 fi
-mv "$TMPC" "$HERE/bin/mini.c"
+if cmp -s "$TMPC" "$HERE/bin/mini.c"; then
+    rm -f "$TMPC"
+    echo "[build] mini.c unchanged (self-host is a fixpoint)"
+else
+    mv "$TMPC" "$HERE/bin/mini.c"
+    echo "[build] mini.c updated (source change)"
+fi
 mv "$NEWBIN" "$HERE/bin/mini"
+# 门禁脚本统一从 src/mini/mini 起编译器；这里放一份（未跟踪，见 .gitignore）。
+cp "$HERE/bin/mini" "$HERE/mini"
 rm -f "$SEED"
 echo "[build] mini self-host: PASS"
