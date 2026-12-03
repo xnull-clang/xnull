@@ -19,7 +19,8 @@
 | 1.x-only / post-1.0 / owner accepted | 13 | 不得冒充 2.x 完成 |
 | BLOCKED | 1 | 有依赖或证据缺口，附下一步；只剩 BLK-01 |
 | 已关闭（原 BLOCKED + B4，保留行） | 5 | S3 3（BLK-02/03/04）+ B4 2（B4-01/B4-02） |
-| **合计** | **45** | |
+| 新增（§9） | 1 | C-01 codegen 上转型缺 cast（GCC 14+ 暴露） |
+| **合计** | **46** | |
 
 ## 2. B4 阻塞
 
@@ -164,3 +165,9 @@ B4 已完成；下一步是 B5，不得把 C7 或 B5–B10 写成已完成。
 - 分类只能四选一；跨类时按“是否阻塞 B4 → 是否有未解依赖 → 是否 1.x/post-1.0 已接受 → 其余后续批次”排序。
 - §1 计数以本表为唯一来源；`EXECUTION-PLAN.md`/`PLAN.md` 只能复制同一组数字，`check_plan_status.py` 校验三处一致，禁止只改一处。
 - B4 入口只在 §4 更新；B4 开工后本表仍保留，不因批次完成删除历史债。
+
+## 9. 新增债务（2026-12-03，平台换到 GCC 14+ 后暴露）
+
+| ID | 债务描述 | 来源 / 证据 | 影响 | Owner | 目标批次 / 验收 | 状态 |
+| --- | --- | --- | --- | | --- | --- |
+| C-01 | codegen 生成类上转型时无显式 cast（`xn_Cls_Base *x = xn_Cls_Sub_new();`）。GCC 14+ 把 `-Wincompatible-pointer-types` 升为错误，导致 Ubuntu 最新 runner 上 `type_is`、`xdk_core` 构建失败。 | `.github` run 47039715717（ubuntu-latest，cc 15.2）日志；`src/mini/tests/type_is/.run.*/type_is.c:1257` | 新编译器一律红；当前用 `cc_link` 的 `-Wno-incompatible-pointer-types` 压住，属临时手段 | CGEN | codegen 对上转型发射 `(xn_Cls_Base *)`；验收：去掉该 `-Wno-` 后 ubuntu gate 仍绿 | active |
