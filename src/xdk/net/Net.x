@@ -559,6 +559,9 @@ class TcpListener {
 
     Void close() {
         if self._open {
+            // 先 shutdown 唤醒阻塞在 accept() 的线程（Linux 上 close 不会唤醒 accept），
+            // 否则 close(); task.join() 会永久自锁。
+            listenerShutdownRaw(self._handle)
             socketCloseRaw(self._handle)
             self._open = false
         }

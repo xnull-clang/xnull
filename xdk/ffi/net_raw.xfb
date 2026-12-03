@@ -44,6 +44,10 @@ ffi xdkc_net_raw {
   @blocking(.unaware)
   Int64 listenerAcceptRaw(Int64 listener);
 
+  @ffiEntry(cName = "xdkc_p_listener_shutdown_simple")
+  @blocking(.aware)
+  Int32 listenerShutdownRaw(Int64 listener);
+
   @ffiEntry(cName = "xdkc_p_listener_bind_backlog")
   @lease(host = .borrow)
   @blocking(.unaware)

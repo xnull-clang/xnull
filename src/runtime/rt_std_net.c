@@ -899,6 +899,21 @@ int32_t xdkc_p_socket_close_simple(int64_t sock) {
     return xdkc_socket_close((void *)(intptr_t)sock);
 }
 
+/* 关闭监听 socket 并唤醒阻塞在 accept() 的工作线程。
+ * Linux 上 close(fd) 不会唤醒 accept（它只在 fd 被复用时才可能返回），
+ * 必须用 shutdown(SHUT_RDWR) 让 accept 立刻以 EINVAL 返回，否则
+ * `server.close(); task.join()` 会永久自锁。 */
+int32_t xdkc_p_listener_shutdown_simple(int64_t sock) {
+    net_socket *listener = (net_socket *)(intptr_t)sock;
+    if (listener == NULL || listener->closed) {
+        xdk_net_last_error = NET_INVALID;
+        return -1;
+    }
+    int rc = shutdown(listener->fd, SHUT_RDWR);
+    xdk_net_last_error = (rc == 0) ? NET_OK : NET_IO;
+    return rc;
+}
+
 int64_t xdkc_p_listener_bind_simple(const char *host, size_t hlen, int32_t port) {
     xdk_net_last_error = NET_OK;
     if (host == NULL || hlen == 0 || port <= 0 || port > 65535) {

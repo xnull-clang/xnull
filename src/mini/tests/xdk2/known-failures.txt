@@ -1,4 +1,4 @@
-# XDK 2.x 已知失败场景（Linux / gcc 13）
+# XDK 2.x 已知失败场景（Linux / gcc 13 与 gcc 15 均验证过）
 
 `xdk2.sh` 默认严格模式：任何场景失败即退出 1。CI 的夜间任务通过
 `XDK2_ALLOW_FAIL=src/mini/tests/xdk2/known-failures.txt` 跳过下列场景，
@@ -7,17 +7,23 @@
 每修好一个，就从本文件删掉一行；新增失败必须由 CI 真红暴露，不得随手加进来。
 路径一行一个，必须与 `src/mini/tests/xdk2/` 下的相对路径完全一致。
 
+## 已修复（2026-12-03，从此清单移除）
+
+- `agent` / `api` / `mcp` / `websocket`：`HttpServer.close()`、`TcpListener.close()`
+  只 `close(fd)`，Linux 上不会唤醒阻塞在 `accept()` 的线程，导致 `close(); task.join()` 自锁。
+  改为先 `listenerShutdownRaw()`（`shutdown(SHUT_RDWR)`）再 `close`，四个场景恢复 PASS。
+
 ## 卡死（任务体阻塞后无人唤醒，90s 超时）
 
-src/mini/tests/xdk2/agent/agent.x
-src/mini/tests/xdk2/api/api.x
-src/mini/tests/xdk2/mcp/mcp.x
 src/mini/tests/xdk2/service/service.x
-src/mini/tests/xdk2/websocket/websocket.x
 
-共同特征：任务组里进入 `accept` / `serve` / `drain` 的阻塞等待后，
-`TaskGroup.close()` 无法完成 join —— 阻塞点轮询 `Context.isCancelled()`，
-但组关闭并不取消组上下文。
+service 的失败形态与其他四个不同：双方都停在 `socket_recv` 上——
+客户端 `Client.connect` 在 `onOpen` 里 `session.send("hello")` 之后等回包，
+服务端 `Server.serve` 在 `onMessage` 里 `session.send(echo)` 之后继续 `receive`。
+栈证据：客户端线程 `xn_Cls_Client_connect → Session_receive → Connection_read → recv`，
+服务端线程 `xn_Cls_Server_serve → Session_receive → Connection_read → recv`。
+下一步：核对 `Connection.write` 是否真正 flush 到 `send()`，以及 `Session.send`
+在服务端会话上的 fd 是否与 accept 出来的 client socket 一致。
 
 ## 结果不一致（进程正常退出，输出不同）
 

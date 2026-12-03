@@ -1527,6 +1527,9 @@ class HttpServer {
     Result<Unit, Error> close() {
         if !self._open { return Ok() }
         self._open = false
+        // 先 shutdown 唤醒阻塞在 accept() 的工作线程，再关 fd；
+        // 只 close 不 shutdown 会让 `close(); task.join()` 永久自锁。
+        listenerShutdownRaw(self._listener)
         socketCloseRaw(self._listener)
         return Ok()
     }
