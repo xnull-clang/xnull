@@ -29,7 +29,10 @@ count=0
 skipped=0
 allow="${XDK2_ALLOW_FAIL:-}"
 TO=""
-command -v timeout >/dev/null 2>&1 && TO="timeout 90"
+# 单场景超时：默认 300s。`xnull run` 含一次冷编译，实测单个场景（agent）在 ext4 上
+# 约 2m46s，用 90s 会把"编译慢"误判成"卡死"（rc=137）。
+SCENARIO_TIMEOUT="${XDK2_TIMEOUT:-300}"
+command -v timeout >/dev/null 2>&1 && TO="timeout $SCENARIO_TIMEOUT"
 for src in $(find "$HERE/xdk2" -name '*.x' ! -name '*Fixture.x' | sort); do
     exp=${src%.x}.out
     [ -f "$exp" ] || { echo "xdk2: missing expected output for $src" >&2; exit 1; }
