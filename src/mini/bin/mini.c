@@ -7382,6 +7382,7 @@ static void xn_Cls_Checker_check(xn_Cls_Checker *self) {
     self->errorCode = ann->errorCode;
     self->errorLine = ann->errorLine;
     self->errorCol = ann->errorCol;
+    xn_arr_o_push(self->errors, xn_Cls_AnnotationDiag_new(ann->errorCode, ann->error, ann->errorLine, ann->errorCol));
     return;
   }
   xn_Cls_Checker_collect(self);

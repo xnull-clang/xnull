@@ -5648,6 +5648,8 @@ class Checker {
             self.errorCode = ann.errorCode
             self.errorLine = ann.errorLine
             self.errorCol = ann.errorCol
+            // 注解阶段（AN####）的诊断也要进统一列表，否则 CLI 只打印 errors 时会漏掉。
+            self.errors.push(new AnnotationDiag(ann.errorCode, ann.error, ann.errorLine, ann.errorCol))
             return
         }
         self.collect()
