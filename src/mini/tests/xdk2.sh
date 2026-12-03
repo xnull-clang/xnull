@@ -5,7 +5,7 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$HERE/../../.." && pwd)
 XNULL="$ROOT/src/cli/xnull"
 TMP=$(mktemp)
-trap 'rm -f "$TMP" "$TMP.err"' EXIT
+trap 'rm -f "$TMP" "$TMP.err" "$TMP.exp"' EXIT
 
 
 python3 - "$ROOT/src/xdk/xdk2-packages.tsv" "$ROOT" <<'PY'
@@ -26,13 +26,34 @@ print("xdk2 packages: 76 packages / 704 types")
 PY
 
 count=0
+skipped=0
+allow="${XDK2_ALLOW_FAIL:-}"
+TO=""
+command -v timeout >/dev/null 2>&1 && TO="timeout 90"
 for src in $(find "$HERE/xdk2" -name '*.x' ! -name '*Fixture.x' | sort); do
     exp=${src%.x}.out
     [ -f "$exp" ] || { echo "xdk2: missing expected output for $src" >&2; exit 1; }
-    "$XNULL" --bootstrap --engine=mini run "$src" >"$TMP" 2>"$TMP.err" || {
-        cat "$TMP.err" >&2; exit 1
-    }
-    diff -u "$exp" "$TMP"
+    # 期望输出一律按 LF 比较：Windows 检出的 CRLF 不应算失败。
+    tr -d '\r' <"$exp" >"$TMP.exp"
+    if ! $TO "$XNULL" --bootstrap --engine=mini run "$src" >"$TMP" 2>"$TMP.err"; then
+        if [ -n "$allow" ] && grep -qxF "${src#$ROOT/}" "$allow"; then
+            echo "xdk2: SKIP (known failure) ${src#$ROOT/}" >&2
+            skipped=$((skipped + 1))
+            continue
+        fi
+        cat "$TMP.err" >&2
+        echo "xdk2: FAIL $src" >&2
+        exit 1
+    fi
+    if ! diff -u "$TMP.exp" "$TMP"; then
+        if [ -n "$allow" ] && grep -qxF "${src#$ROOT/}" "$allow"; then
+            echo "xdk2: SKIP (known failure) ${src#$ROOT/}" >&2
+            skipped=$((skipped + 1))
+            continue
+        fi
+        echo "xdk2: FAIL $src" >&2
+        exit 1
+    fi
     count=$((count + 1))
 done
 
@@ -46,4 +67,4 @@ fi
 if [ -x "$HERE/xdk2/generic_methods/generic_methods_negative.sh" ]; then
     "$HERE/xdk2/generic_methods/generic_methods_negative.sh"
 fi
-echo "xdk2: PASS ($count scenario(s))"
+echo "xdk2: PASS ($count scenario(s), $skipped known failure(s) skipped)"

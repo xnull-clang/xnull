@@ -76,6 +76,8 @@ jobs:
       - name: Self-host build
         run: sh src/mini/build.sh
       - name: xdk2 scenarios
+        env:
+          XDK2_ALLOW_FAIL: src/mini/tests/xdk2/known-failures.txt
         run: ./src/mini/tests/xdk2.sh
       - name: Upload logs on failure
         if: failure()

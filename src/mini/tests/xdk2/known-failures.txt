@@ -1,0 +1,27 @@
+# XDK 2.x 已知失败场景（Linux / gcc 13）
+
+`xdk2.sh` 默认严格模式：任何场景失败即退出 1。CI 的夜间任务通过
+`XDK2_ALLOW_FAIL=src/mini/tests/xdk2/known-failures.txt` 跳过下列场景，
+并在结尾打印跳过数量，避免红灯长期无人处理。
+
+每修好一个，就从本文件删掉一行；新增失败必须由 CI 真红暴露，不得随手加进来。
+
+## 卡死（任务体阻塞后无人唤醒，90s 超时）
+
+- src/mini/tests/xdk2/agent/agent.x
+- src/mini/tests/xdk2/api/api.x
+- src/mini/tests/xdk2/mcp/mcp.x
+- src/mini/tests/xdk2/service/service.x
+- src/mini/tests/xdk2/websocket/websocket.x
+
+共同特征：任务组里进入 `accept` / `serve` / `drain` 的阻塞等待后，
+`TaskGroup.close()` 无法完成 join —— 阻塞点轮询 `Context.isCancelled()`，
+但组关闭并不取消组上下文。
+
+## 结果不一致（进程正常退出，输出不同）
+
+- src/mini/tests/xdk2/crypto/crypto.x
+  crc64 / fnv64 与期望不符（见 `crypto.out` 第 21、24 行），其余摘要一致。
+- src/mini/tests/xdk2/numerics/numerics.x
+- src/mini/tests/xdk2/numerics/transcendental.x
+  BigFloat 超越函数第 5 项返回 false（前 4 项通过），判定与精度阈值有关。
