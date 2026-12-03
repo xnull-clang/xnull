@@ -9,8 +9,8 @@
 | 稳定性 | `preview`；不进入 1.0 公共承诺 |
 | 文档状态 | 24 个包、158 个类型文件、24 个包 README 已完成；只写设计，不含实现 |
 
-> 全量能力覆盖审计见 [`COVERAGE.md`](../COVERAGE.md)。
-> utils 的 API 广度与方法面见 [`API-SURFACE.md`](API-SURFACE.md)；跨域场景与能力分析见 [`SCENARIOS.md`](../SCENARIOS.md)、[`CAPABILITY.md`](../CAPABILITY.md)。
+> 全量能力覆盖审计见 [`能力覆盖审计.md`](../能力覆盖审计.md)。
+> utils 的 API 广度与方法面见 [`接口面旧稿.md`](../接口面旧稿.md)；跨域场景与能力分析见 [`场景设计.md`](../场景设计.md)、[`能力面分析.md`](../能力面分析.md)。
 
 
 ---
@@ -114,7 +114,7 @@ X 扩展面（本批已设计）：
 | `xdk.metrics` / `xdk.trace` / `xdk.audit` | `@Metered`、`@Traced`、`@Audited` | 指标/追踪/审计包装 |
 | `xdk.test` / `xdk.schedule` | `@TestCase`、`@Before`、`@After`、`@Benchmark`、`@Scheduled` | 测试清单、作业注册 |
 
-完整矩阵见 [`ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md) §5。注解只生成显式包装/元数据，不改变类型系统、错误模型或资源所有权。
+完整矩阵见 [`注解系统.md`](../注解系统.md) §5。注解只生成显式包装/元数据，不改变类型系统、错误模型或资源所有权。
 
 ## 4. 依赖方向
 
@@ -208,7 +208,7 @@ src/xdk: 无改动
 | --- | --- |
 | `OVERVIEW.md` | 本文件： 层计划、包矩阵、边界、依赖、批次 |
 | `README.md` | utils 层总览、包状态、能力矩阵、去重 |
-| `PLAN.md` | utils 包/类型级计划与状态 |
+| `2x计划总览历史.md` | utils 包/类型级计划与状态 |
 | `WORK-ALLOCATION.md` | 并行工作分配、冲突分析与集成校验 |
 | `.<pkg>/README.md` | 包索引 |
 | `.<pkg>/<Type>.md` | 单类型契约 |

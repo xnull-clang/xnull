@@ -3,7 +3,7 @@
 目的：把  核心层从“每个包各自绿”变成“作为一个整体可用”。
 本文件是收口批次的唯一范围来源；不以文件数、包数或“下批再做”为终点。
 
-> 状态汇总见 [`STATUS.md`](STATUS.md)。下文对 `05-text` 等旧文件的引用保留，因为
+> 状态汇总见 [`状态台账.md`](../../状态台账.md)。下文对 `05-text` 等旧文件的引用保留，因为
 > `src/toolchain/core-batches.sh` 仍按这些路径驱动批次；API 形态以 `core/` 为准。
 
 ## 1. 完成定义
@@ -75,7 +75,7 @@
 
 1. `src/mini/build.sh`（改编译器时必需）；
 2. `src/mini/tests/xdk.sh` 与 `src/mini/tests/xdk_core.sh`；
-3. 更新该包设计文档、`AUDIT.md`、`src/xdk/PLAN.md` 与 `xdk/lib` 镜像；
+3. 更新该包设计文档、`AUDIT.md`、`src/xdk/2x计划总览历史.md` 与 `xdk/lib` 镜像；
 4. 扩展 `xdk_core.x` 覆盖该包新面并更新 `xdk_core.out`；
 5. 提交一次；
 6. 汇报一次。

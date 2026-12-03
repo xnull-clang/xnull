@@ -83,7 +83,7 @@
 
 1. `src/mini/build.sh`（改编译器时必需）；
 2. `src/mini/tests/xdk.sh` 与 `src/mini/tests/xdk_core.sh`；
-3. 更新该包设计文档、`AUDIT.md`、`src/xdk/PLAN.md` 与 `xdk/lib` 镜像；
+3. 更新该包设计文档、`AUDIT.md`、`src/xdk/2x计划总览历史.md` 与 `xdk/lib` 镜像；
 4. 扩展 `xdk_core.x` 覆盖该包新面并更新 `xdk_core.out`；
 5. 提交一次；
 6. 汇报一次。

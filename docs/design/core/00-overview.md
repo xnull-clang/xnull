@@ -1,6 +1,6 @@
 # XDK  核心包详细设计 v1.2 · 总览
 
-> **1.x legacy**：本文件是旧 core 包级设计/状态账本，不是 2.x 类型合同。2.x 以 [`core/`](README.md) 的逐包目录与 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) 为准；执行层统一为 `xdk.execution`。
+> **1.x legacy**：本文件是旧 core 包级设计/状态账本，不是 2.x 类型合同。2.x 以 [`core/`](README.md) 的逐包目录与 [`../包地图.md`](../包地图.md) 为准；执行层统一为 `xdk.execution`。
 
 > **2026-11-21 权威补充**：类级 API 形态以 [`core/`](README.md) 为准；本文件保留  流程/K-X/评审标准。
 > `01`–`16` 是实现状态与源码映射账本；两者冲突时，API 看 `core/`，实现状态看 `01`–`16` / `AUDIT.md`。
@@ -201,7 +201,7 @@ K/X 是**范围标签，不是子阶段**：一个包一个验收门、一份最
 
 - K 可以继续交付并标 `Implemented`/`Verified`；
 - 包状态标 `Partial`，不得标 `complete`；
-- 阻塞项必须登记到 `src/xdk/PLAN.md`，写明依赖、场景、解除条件。
+- 阻塞项必须登记到 `src/xdk/2x计划总览历史.md`，写明依赖、场景、解除条件。
 
 | 包 | K（验收底线） | X（同阶段完成） |
 | --- | --- | --- |
@@ -330,7 +330,7 @@ math → time → io → fs → sys → tasks → sync → log → config → cl
 
 ## 8. 文档索引与完成度
 
-> 本表是 v1 历史索引；当前状态汇总见 [`STATUS.md`](STATUS.md)，类级 API 见 [`core/`](README.md)。
+> 本表是 v1 历史索引；当前状态汇总见 [`状态台账.md`](../../状态台账.md)，类级 API 见 [`core/`](README.md)。
 
 | 文档 | 内容 | 状态 |
 | --- | --- | --- |
@@ -371,7 +371,7 @@ math → time → io → fs → sys → tasks → sync → log → config → cl
 3. 批内按依赖顺序写场景（先失败）、实现 K/X；
 4. 批内不跑门禁、不提交、不更新文档，也不因单条完成而结束；
 5. 批次末跑一次 mini base/full；
-6. 批次末更新一次追溯矩阵与 `src/xdk/PLAN.md`；
+6. 批次末更新一次追溯矩阵与 `src/xdk/2x计划总览历史.md`；
 7. 批次末一次提交，状态从 `Implemented` 到 `Verified`，再标 `complete`；
 8. 批次末汇报一次。
 

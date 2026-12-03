@@ -25,11 +25,11 @@
 权威设计：
 
 - [`../../solution-03-annotation.md`](../../solution-03-annotation.md)
-- [`../ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md)
+- [`../注解系统.md`](../注解系统.md)
 - [`README.md`](README.md)
-- [`../ANNOTATION-PLAN.md`](../ANNOTATION-PLAN.md)
-- [`../ANNOTATION-CATALOG.md`](../ANNOTATION-CATALOG.md)
-- [`../ANNOTATION-ADOPTION.md`](../ANNOTATION-ADOPTION.md)
+- [`../注解实施计划.md`](../注解实施计划.md)
+- [`../注解目录.md`](../注解目录.md)
+- [`../注解采用矩阵.md`](../注解采用矩阵.md)
 
 ---
 

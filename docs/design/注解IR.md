@@ -5,9 +5,9 @@
 | 版本 | `irVersion = 2`（兼容 v1；v1 无 `symbols`） |
 | 入口 | `mini --dump-annotations <entry.x> --xdk-root <root>` |
 | 构建时机 | `splitTypeUseAnnotations` / `resolveAnnotationUses` 之后，A8 展开与 `Mono` 之前 |
-| 处理器协议 | [`ANNOTATION-PROCESSOR-MANIFEST.md`](ANNOTATION-PROCESSOR-MANIFEST.md) |
+| 处理器协议 | [`注解处理器清单.md`](注解处理器清单.md) |
 | 边界 | IR 只读快照；不依赖 Mono 克隆节点；不生成源码、不运行处理器 |
-| 权威 | [`ANNOTATION-PLATFORM-PLAN.md`](ANNOTATION-PLATFORM-PLAN.md) P0-01/P0-02 |
+| 权威 | [`注解平台实施计划.md`](注解平台实施计划.md) P0-01/P0-02 |
 
 ## 1. 顶层 JSON
 

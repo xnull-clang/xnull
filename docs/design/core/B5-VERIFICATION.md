@@ -6,7 +6,7 @@
 | 口径 | 逐包按 2.x 合同 + `xdk_core`/`xdk2`/`xdk` 场景验证 |
 | 当前状态 | **B5.2 进行中（场景通过 ≠ 批完成）**；步级清单见下 |
 | 粒度 | **批 = 多个步的容器**；步 = 一个可独立验收的任务。批末才允许标完成 |
-| 权威 | `docs/design/core/STATUS.md`、`src/xdk/xdk2-packages.tsv`、各包合同 |
+| 权威 | `docs/design/core/状态台账.md`、`src/xdk/xdk2-packages.tsv`、各包合同 |
 
 ---
 
@@ -28,7 +28,7 @@
 - `text`：Unicode code point、POSIX ERE 子集、printf 已覆盖；完整 Unicode 规范化/PCRE 为 X；
 - `collections`：joinWith/groupBy/Entry/OrderedMap/BTreeMap/Set 已覆盖；泛型 `Pair` 冲突为编译器债；
 - 门禁：`xdk_core.sh`、`xdk2.sh`、`xdk.sh`、`m7_gate.sh` 全绿；
-- 结论：**B5.1 场景级完成**；逐类型核对表留在 `core/STATUS.md` 维护。
+- 结论：**B5.1 场景级完成**；逐类型核对表留在 `core/状态台账.md` 维护。
 
 ---
 

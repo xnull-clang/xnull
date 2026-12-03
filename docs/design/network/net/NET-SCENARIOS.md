@@ -6,7 +6,7 @@
 | 范围 |  网络包：`net.uri`、`net`、`net.tls`、`net.http`、`net.websocket`、`net.mime` |
 | 不讨论 | 编译器、FFI、运行时实现、测试脚本 |
 | 目标 | 用真实网络程序验证 API 是否够用，暴露缺口 |
-| 配套 | `NET-API.md` 定义 API 面；X 深面见 `NET-EXTENDED-API.md`/`NET-EXTENDED-SCENARIOS.md`；核心层场景见 `../../core/XDK-SCENARIOS.md` |
+| 配套 | `NET-API.md` 定义 API 面；X 深面见 `NET-EXTENDED-API.md`/`NET-EXTENDED-场景设计.md`；核心层场景见 `../../core/XDK-场景设计.md` |
 
 ---
 

@@ -7,10 +7,10 @@
 | --- | --- |
 | 文档性质 | 设计基线；只写方案与 API 面，不写代码，不讨论编译器/FFI/实现 |
 | 范围 |  核心层：14 个公共包 + 执行层内建 |
-| 依据 | S7 v3.0、`00-overview.md` v1.2、`01`–`16` 包设计、`MINI-1.0.md` 的 P9=B |
+| 依据 | S7 v3.0、`00-overview.md` v1.2、`01`–`16` 包设计、`mini10发布计划.md` 的 P9=B |
 | 目标 | 回答“核心层能做什么”，并给出每个包、每个公开类/协议/枚举的能力与方法面 |
 | 状态 | Draft for review；本文与旧包文档冲突处，以本文 §2 的契约决策为准，后续回写各包文档 |
-| 场景 | 见 `XDK-SCENARIOS.md`；本文只定义 API，场景负责验证 API 是否够用 |
+| 场景 | 见 `XDK-场景设计.md`；本文只定义 API，场景负责验证 API 是否够用 |
 
 ---
 
@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | 规范层 | S0–S10 | 语言语义、错误/并发/资源合同、XDK 分层 | 与  设计存在少量口径差异 |
 | 包设计层 | `docs/design/01`–`16` | 包能力、K/X、部分类契约 | 成熟度不均，部分只有能力级描述 |
-| 范围决策层 | `MINI-1.0.md`、`AUDIT.md` | 1.0 包清单、阶段状态 | 16 包与 14 包口径未统一 |
+| 范围决策层 | `mini10发布计划.md`、`AUDIT.md` | 1.0 包清单、阶段状态 | 16 包与 14 包口径未统一 |
 
 ### 0.2 现有设计的成熟度
 
@@ -34,7 +34,7 @@
 
 ### 0.3 六个必须先解决的问题
 
-1. **范围口径**：`00-overview.md` 写 16 个  包；`MINI-1.0.md` 的 P9=B 把 `tasks`/`sync` 降为语言内建 + deprecated 命名空间，1.0 只保留 14 个包。核心层设计必须选一个口径。
+1. **范围口径**：`00-overview.md` 写 16 个  包；`mini10发布计划.md` 的 P9=B 把 `tasks`/`sync` 降为语言内建 + deprecated 命名空间，1.0 只保留 14 个包。核心层设计必须选一个口径。
 2. **包归属**：`File`、`Dir`、`Path` 在现有 API 面中属于 `xdk.sys`，设计文档却把它们归 `xdk.fs`；`xdk.fs` 与 `xdk.sys` 同时暴露 `exists/readText/writeText` 类函数。
 3. **类级 API 缺口**：`text` 的 `Format/Regex/Match/Utf16`、`io` 的 `Reader/Writer`、`fs` 的 `Path/File/Dir`、`sys` 的 `Process/ProcessResult` 没有完整类契约。
 4. **合同错误**：`TaskGroup.spawn` 返回 `Task<T>` 却声明可失败；`Channel.send/receive` 用 `CancelledError` 表达关闭；旧文档把无成功值的 `Result` 写成 `void` 成功类型，与 S1 的 `Result<Unit,...>` 冲突；`Map.put` 在文档里同时写 `Bool` 和 `Int?`。
@@ -1307,7 +1307,7 @@ errors  runtime  meta
 
 ### 3.12 执行层内建：`Context` / `Task` / `TaskGroup`
 
-> 按 `MINI-1.0.md` 的 P9=B：这些类型是语言/运行时内建；`xdk.tasks` 只保留 deprecated 兼容命名空间，不计入 1.0 公共包承诺。  
+> 按 `mini10发布计划.md` 的 P9=B：这些类型是语言/运行时内建；`xdk.tasks` 只保留 deprecated 兼容命名空间，不计入 1.0 公共包承诺。  
 > 本节定义 API 面，不把包当成 1.0 公共包。
 
 #### `Context`（内建 class）

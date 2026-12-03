@@ -74,5 +74,5 @@ src/mini/src/
 
 ## 5. 与优化层的关系
 
-`OPT-PIPELINE.md` 的 O1+ pass 直接写在 `cgen/` 之前的新目录 `opt/`；
+`优化流水线方案.md` 的 O1+ pass 直接写在 `cgen/` 之前的新目录 `opt/`；
 不先拆 `cgen`，优化 pass 只能继续堆进 16k 行文件，所以顺序是 **拆分 → 优化**。

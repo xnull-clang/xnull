@@ -78,7 +78,7 @@
 
 > JWT 不属于 utils：独立包 `xdk.jwt`（已设计，见 [`network/jwt/README.md`](../network/jwt/README.md)）。
 
-> 层计划见 [`OVERVIEW.md`](OVERVIEW.md)；包/类型计划见 [`PLAN.md`](PLAN.md)；并行工作分配见 [`WORK-ALLOCATION.md`](WORK-ALLOCATION.md)。
+> 层计划见 [`OVERVIEW.md`](OVERVIEW.md)；包/类型计划见 [`2x计划总览历史.md`](../2x计划总览历史.md)；并行工作分配见 [`WORK-ALLOCATION.md`](WORK-ALLOCATION.md)。
 > health 不单独建包：`xdk.runtime` 已有完整 `HealthState`/`HealthReport`/`HealthCheck`/`HealthRegistry`。
 
 ---

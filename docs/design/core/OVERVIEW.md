@@ -4,14 +4,14 @@
 | --- | --- |
 | 作用 | 说明 core 文档里哪些是权威、哪些是历史、哪些是状态账本，避免把两代文档当成两套 API |
 | 统计 | 2026-11-22：core 目录共 228 个文件（`core/` 201、根目录 27）；core 共 15 包 / 186 类型 |
-| 结论 | `core/` 是类级设计权威；`annotations/` 独立；`01`–`16` 是实现/状态账本；`XDK-CORE-API.md`、`XDK-SCENARIOS.md` 是 v1 历史快照 |
+| 结论 | `core/` 是类级设计权威；`annotations/` 独立；`01`–`16` 是实现/状态账本；`XDK-CORE-API.md`、`XDK-场景设计.md` 是 v1 历史快照 |
 
 
-> 全量能力覆盖审计见 [`COVERAGE.md`](../COVERAGE.md)。
-> core 的 API 广度与方法面见 [`API-SURFACE.md`](API-SURFACE.md)；跨域场景与能力分析见 [`SCENARIOS.md`](../SCENARIOS.md)、[`CAPABILITY.md`](../CAPABILITY.md)。
+> 全量能力覆盖审计见 [`能力覆盖审计.md`](../能力覆盖审计.md)。
+> core 的 API 广度与方法面见 [`接口面旧稿.md`](../接口面旧稿.md)；跨域场景与能力分析见 [`场景设计.md`](../场景设计.md)、[`能力面分析.md`](../能力面分析.md)。
 
-> 注解包（元模型/元注解/处理器合同，14 类型）见 [`../annotations/README.md`](../annotations/README.md)；架构与 XDK 对接矩阵见 [`ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md)。
-> 旧计划 [`ANNOTATION-PLAN.md`](../ANNOTATION-PLAN.md) 保留为历史；与 `ANNOTATION-SYSTEM.md` 冲突时以后者为准。
+> 注解包（元模型/元注解/处理器合同，14 类型）见 [`../annotations/README.md`](../annotations/README.md)；架构与 XDK 对接矩阵见 [`注解系统.md`](../注解系统.md)。
+> 旧计划 [`注解实施计划.md`](../注解实施计划.md) 保留为历史；与 `注解系统.md` 冲突时以后者为准。
 
 ---
 
@@ -41,7 +41,7 @@ core/
 - `core/` 15 个包 README + 3 个总纲/跨包文档 = 196；`annotations/` 另计 14 类型 + README；
 - `errors/`、`runtime/` 的早期类型文档使用紧凑 7 段格式，其余包使用 14 段格式；
 - 旧 `01`–`16` 与 `core/` 有 API 重叠，但 `01`–`16` 仍保留实现状态/源码映射；
-- `XDK-CORE-API.md`、`XDK-SCENARIOS.md` 是 v1 历史快照，不再作为权威。
+- `XDK-CORE-API.md`、`XDK-场景设计.md` 是 v1 历史快照，不再作为权威。
 
 ---
 
@@ -50,17 +50,17 @@ core/
 发生冲突时按以下顺序：
 
 1. **语言规范 S0–S10**：语法、对象模型、错误/并发/资源合同；
-2. **`../annotations/README.md` + `ANNOTATION-SYSTEM.md`**： 注解语法、元模型、处理器合同与 XDK 对接矩阵；
+2. **`../annotations/README.md` + `注解系统.md`**： 注解语法、元模型、处理器合同与 XDK 对接矩阵；
 3. **`core/` 类级设计**：公开类型、方法、失败、生命周期、并发、XNull 伪代码；
-4. **`STATUS.md` + `01`–`16` + `AUDIT.md` + `src/xdk/PLAN.md`**：实现状态、源码映射、`当前状态`、K/X 账本；
+4. **`状态台账.md` + `01`–`16` + `AUDIT.md` + `src/xdk/2x计划总览历史.md`**：实现状态、源码映射、`当前状态`、K/X 账本；
 5. **`CORE-CLOSURE.md`**：收口批次范围、门禁、终态；
-6. **`XDK-CORE-API.md` / `XDK-SCENARIOS.md`**：v1 历史快照，只作参考，不作 API 权威。
+6. **`XDK-CORE-API.md` / `XDK-场景设计.md`**：v1 历史快照，只作参考，不作 API 权威。
 
 规则：
 
-- 注解冲突：以 `ANNOTATION-SYSTEM.md` 为准，`ANNOTATION-PLAN.md` 只作历史；
+- 注解冲突：以 `注解系统.md` 为准，`注解实施计划.md` 只作历史；
 - API 形态冲突：以 `core/` 为准；
-- 实现是否完成：以 `STATUS.md` / `AUDIT.md` / `01`–`16` 的 `当前状态` / `PLAN.md` 为准；
+- 实现是否完成：以 `状态台账.md` / `AUDIT.md` / `01`–`16` 的 `当前状态` / `2x计划总览历史.md` 为准；
 - 批次范围冲突：以 `CORE-CLOSURE.md` 为准；
 - 历史文档不得反向覆盖 `core/`。
 
@@ -80,8 +80,8 @@ core/
 | `01-errors.md` … `16-cli.md` | v1 包级设计 + 实现状态 + 源码映射 | **与 `core/` 部分重复** | 保留为状态/实现账本；API 以 `core/` 为准 |
 | `12-tasks.md` + `13-sync.md` | 旧 tasks/sync 包 | 与 `core/execution/` 部分重复 | 同上；执行层以 `core/execution/` 为准 |
 | `XDK-CORE-API.md` | v1 扁平 API 清单 | **整份被 `core/` 取代** | 标记历史，不再更新 |
-| `XDK-SCENARIOS.md` | v1 场景设计 | **部分被 `core/*/README` 场景取代** | 标记历史，不再作为验收依据 |
-| `STATUS.md` | 包状态/源码/K/X 仪表盘 | 否 | 权威状态入口 |
+| `XDK-场景设计.md` | v1 场景设计 | **部分被 `core/*/README` 场景取代** | 标记历史，不再作为验收依据 |
+| `状态台账.md` | 包状态/源码/K/X 仪表盘 | 否 | 权威状态入口 |
 | `AUDIT.md` | 实现/门禁/Int 审计 | 否 | 权威状态 |
 | `CORE-CLOSURE.md` | 收口范围/终态/验收 | 否 | 权威门禁 |
 
@@ -109,7 +109,7 @@ core/
 | `15-config.md` | `core/config/` | 含画像来源 |
 | `16-cli.md` | `core/cli/` | |
 | `XDK-CORE-API.md` | `core/` 全部包 | 扁平清单不再维护 |
-| `XDK-SCENARIOS.md` | `core/*/README.md` + `CORE-PROFILES.md` | 场景不再维护 |
+| `XDK-场景设计.md` | `core/*/README.md` + `CORE-PROFILES.md` | 场景不再维护 |
 
 ---
 
@@ -121,7 +121,7 @@ core/
 2. **工具引用**：`src/toolchain/core-batches.sh` 仍按 `09-io.md`、`06-collections.md` 等路径驱动收口；
    `CORE-CLOSURE.md` 也引用这些文件的 `当前状态`。
 
-在把状态迁移到 `STATUS.md` / `AUDIT.md` / `PLAN.md` 并更新工具脚本之前，直接删除会破坏门禁。
+在把状态迁移到 `状态台账.md` / `AUDIT.md` / `2x计划总览历史.md` 并更新工具脚本之前，直接删除会破坏门禁。
 因此当前处理是：
 
 - 保留旧文件；
@@ -134,7 +134,7 @@ core/
 ## 6. 维护规则
 
 - 新增/修改公开类型：`core/` 类型只改 `core/`； 注解类型只改 `annotations/`；不要回写 `01`–`16` 的 API 段；
-- 包实现状态：更新 `STATUS.md` / `AUDIT.md` / `PLAN.md`，不要改 `core/` 的契约；
-- 实现状态变化：改 `AUDIT.md` / `01`–`16` 的 `当前状态` / `PLAN.md`，不要改 `core/` 的 API 契约；
-- 场景验收：以 `core/*/README.md` 和实际测试脚本为准，不以 `XDK-SCENARIOS.md` 为准；
+- 包实现状态：更新 `状态台账.md` / `AUDIT.md` / `2x计划总览历史.md`，不要改 `core/` 的契约；
+- 实现状态变化：改 `AUDIT.md` / `01`–`16` 的 `当前状态` / `2x计划总览历史.md`，不要改 `core/` 的 API 契约；
+- 场景验收：以 `core/*/README.md` 和实际测试脚本为准，不以 `XDK-场景设计.md` 为准；
 - 发现旧文件与新设计冲突：先改 `core/`，再在旧文件加注“已由 core 取代”，不得反向覆盖。

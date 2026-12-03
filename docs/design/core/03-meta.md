@@ -1,9 +1,9 @@
 # xdk.meta ——  版本与目标平台 v1.0
 
-> **1.x legacy**：本文件是旧 core 包级设计/状态账本，不是 2.x 类型合同。2.x 以 [`core/`](README.md) 的逐包目录与 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) 为准；执行层统一为 `xdk.execution`。
+> **1.x legacy**：本文件是旧 core 包级设计/状态账本，不是 2.x 类型合同。2.x 以 [`core/`](README.md) 的逐包目录与 [`../包地图.md`](../包地图.md) 为准；执行层统一为 `xdk.execution`。
 
 > **状态（2026-11-21）**：本文件是  v1 包级设计/实现状态账本。
-> 公开类型与方法形态以 [`core/`](README.md) 为准；状态汇总见 [`STATUS.md`](STATUS.md)；
+> 公开类型与方法形态以 [`core/`](README.md) 为准；状态汇总见 [`状态台账.md`](../../状态台账.md)；
 > 本文件的 `当前状态`、源码路径与 K/X 明细继续保留。
 
 | 项 | 值 |

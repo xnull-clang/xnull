@@ -508,8 +508,8 @@ Generated: `ServerOptionsBuilder.withHost(String)`, `withPort(Int)`, `build()`. 
 
 The full 93-entry catalog and 75-package adoption matrix are maintained in:
 
-- [`design/ANNOTATION-CATALOG.md`](design/ANNOTATION-CATALOG.md)
-- [`design/ANNOTATION-ADOPTION.md`](design/ANNOTATION-ADOPTION.md)
+- [`design/注解目录.md`](design/注解目录.md)
+- [`design/注解采用矩阵.md`](design/注解采用矩阵.md)
 
 This Solution defines the model; the catalog defines each annotation's exact fields and status; the adoption matrix defines each package's intended use.
 
@@ -872,10 +872,10 @@ A conforming implementation MUST satisfy:
 ## 12. Migration from Part 2 §12 and the Annotation Design Docs
 
 - Part 2 §12 remains the object-model syntax summary. It points here for the complete model.
-- `ANNOTATION-SYSTEM.md` is the design/implementation overview; it must defer to this Solution for normative annotation semantics.
-- `ANNOTATION-CATALOG.md` is the per-annotation catalog; it must defer to this Solution for the model and status vocabulary.
-- `ANNOTATION-ADOPTION.md` is the 75-package adoption matrix; it must defer to this Solution for processor architecture and status rules.
-- `ANNOTATION-PLAN.md` is the implementation plan; it may describe work items but must not redefine annotation semantics.
+- `注解系统.md` is the design/implementation overview; it must defer to this Solution for normative annotation semantics.
+- `注解目录.md` is the per-annotation catalog; it must defer to this Solution for the model and status vocabulary.
+- `注解采用矩阵.md` is the 75-package adoption matrix; it must defer to this Solution for processor architecture and status rules.
+- `注解实施计划.md` is the implementation plan; it may describe work items but must not redefine annotation semantics.
 - On conflict, this Solution wins for annotation semantics; Part 2 wins for object-model syntax; Part 8 wins for build/toolchain mechanics.
 
 ## 13. Security and Safety
@@ -915,7 +915,7 @@ An `OPEN` item MUST NOT be described as implemented, frozen, or guaranteed in pa
 
 ## Appendix B: 75-Package Adoption Matrix
 
-The matrix is maintained in [`design/ANNOTATION-ADOPTION.md`](design/ANNOTATION-ADOPTION.md). It has 75 rows: 1 annotations package + 15 core + 9 network + 17 platform + 24 utils + 9 solutions. Each row records declared annotations, consumed annotations, processor, generated artifacts, concrete type/member points, and status.
+The matrix is maintained in [`design/注解采用矩阵.md`](design/注解采用矩阵.md). It has 75 rows: 1 annotations package + 15 core + 9 network + 17 platform + 24 utils + 9 solutions. Each row records declared annotations, consumed annotations, processor, generated artifacts, concrete type/member points, and status.
 
 The following table is the full 75-row package matrix. The authoritative per-package details are in the adoption document.
 

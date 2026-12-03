@@ -6,7 +6,7 @@
 | 范围 | `xdk.net.*` 网络包：地址/DNS/TCP/UDP/TLS/HTTP/WebSocket/URI/MIME |
 | 不讨论 | 编译器、FFI、运行时实现、测试脚本 |
 | 目标 | 回答“网络层能做什么”，给出每个包、每个类的 API 面与场景边界 |
-| 配套 | `NET-SCENARIOS.md` 用真实程序验证 API；X 深面见 `NET-EXTENDED-API.md`/`NET-EXTENDED-SCENARIOS.md`；核心层 API 见 `../../core/XDK-CORE-API.md` |
+| 配套 | `NET-场景设计.md` 用真实程序验证 API；X 深面见 `NET-EXTENDED-API.md`/`NET-EXTENDED-场景设计.md`；核心层 API 见 `../../core/XDK-CORE-API.md` |
 
 ---
 

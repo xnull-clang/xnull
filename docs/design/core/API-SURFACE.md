@@ -1,6 +1,6 @@
 # `xdk.core` API 面
 
-> **2.x 状态**：本文件是旧版 core API 广度稿，不是实现依据。包名/类型以 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) 与逐类型合同为准；`tasks/sync` 在 2.x 归并为 `xdk.execution`。
+> **2.x 状态**：本文件是旧版 core API 广度稿，不是实现依据。包名/类型以 [`../包地图.md`](../包地图.md) 与逐类型合同为准；`tasks/sync` 在 2.x 归并为 `xdk.execution`。
 
 > 当前领域设计见 [`OVERVIEW.md`](OVERVIEW.md)；本文件列出 core 的 API 广度与方法面，不声明当前目录/顺序。
 
@@ -681,7 +681,7 @@
 
 ## 16. 注解面（Annotation Surface）
 
-完整模板见 [`../../solution-03-annotation.md`](../../solution-03-annotation.md) §8 与 [`../API-SURFACE.md`](../API-SURFACE.md) §7。本节只给 core/B4 包的注解面现状；A8/编译器状态是全局能力，不代表每个类型都已采用。
+完整模板见 [`../../solution-03-annotation.md`](../../solution-03-annotation.md) §8 与 [`../接口面旧稿.md`](../接口面旧稿.md) §7。本节只给 core/B4 包的注解面现状；A8/编译器状态是全局能力，不代表每个类型都已采用。
 
 ### 16.1 core/B4 注解面
 

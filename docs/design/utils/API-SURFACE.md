@@ -1,6 +1,6 @@
 # `xdk.utils` API 面（旧版广度稿）
 
-> **2.x 状态**：本文件是旧版 API 广度稿，不是实现依据。包名以 [`PACKAGE-MAP.md`](../PACKAGE-MAP.md) 为准；类型签名以逐类型合同为准；已知冲突见 [`DESIGN-CONSISTENCY.md`](../DESIGN-CONSISTENCY.md)。`xdk.utils.*` 是旧写法，2.x 包名是 `xdk.codec`、`xdk.crypto` 等；本文件将按合同重新生成，不再手写。
+> **2.x 状态**：本文件是旧版 API 广度稿，不是实现依据。包名以 [`包地图.md`](../包地图.md) 为准；类型签名以逐类型合同为准；已知冲突见 [`设计一致性.md`](../设计一致性.md)。`xdk.utils.*` 是旧写法，2.x 包名是 `xdk.codec`、`xdk.crypto` 等；本文件将按合同重新生成，不再手写。
 
 > 当前领域设计见 [`OVERVIEW.md`](OVERVIEW.md)；本文件列出 utils 的 API 广度与方法面，不声明当前目录/顺序。
 
@@ -514,4 +514,4 @@
 | `xdk.metrics` / `xdk.trace` / `xdk.audit` | `@Metered`、`@Traced`、`@Audited` | 指标/追踪/审计包装 |
 | `xdk.test` / `xdk.schedule` | `@TestCase`、`@Before`、`@After`、`@Benchmark`、`@Scheduled` | 测试清单、作业注册 |
 
-完整矩阵与处理器规则见 [`../ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md) §5；包计数按当前 24 包口径，不因注解维度重算。
+完整矩阵与处理器规则见 [`../注解系统.md`](../注解系统.md) §5；包计数按当前 24 包口径，不因注解维度重算。

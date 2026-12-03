@@ -33,7 +33,7 @@ Still to watch:
 ## 2.1 DET-01 authority
 
 The authoritative memory-strategy decision table is
-[`../DET-01.md`](../DET-01.md). README prose and comments in
+[`../DET-01内存策略决策.md`](../DET-01内存策略决策.md). README prose and comments in
 `src/runtime/rt_policy.c` are non-normative references; when they disagree,
 DET-01 wins. DET-01 includes the ordered table, positive examples (struct,
 simple/data enum, stack candidate, ARC finalizer, GC `Any`/cycle) and negative
@@ -95,10 +95,10 @@ The seven synchronized documents are:
 1. `docs/design/t0/00-overview.md`
 2. `docs/design/t0/12-tasks.md`
 3. `docs/design/t0/13-sync.md`
-4. `src/xdk/PLAN.md`
-5. `xdk/lib/xdk/PLAN.md`
+4. `src/xdk/2x计划总览历史.md`
+5. `xdk/lib/xdk/2x计划总览历史.md`
 6. `docs/design/t0/AUDIT.md`
-7. `src/mini/PLAN.md`
+7. `src/mini/2x计划总览历史.md`
 
 ## 3.2 C0-8 T0-X evidence (io/collections/text/fs/sys)
 

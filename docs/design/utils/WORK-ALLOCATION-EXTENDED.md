@@ -38,7 +38,7 @@ health 仍不建包，复用 `xdk.runtime`。
 - 共享文件由集成者修改：
   - `docs/design/OVERVIEW.md`
   - `docs/design/README.md`
-  - `docs/design/PLAN.md`
+  - `docs/design/2x计划总览历史.md`
   - `docs/design/WORK-ALLOCATION-EXTENDED.md`
 - `xdk.codec` 不扩展；YAML/TOML/XML 独立包，避免 codec 变成格式大杂烩。
 - `xdk.event` 不复用 `xdk.runtime`/log；`xdk.reflect` 不依赖 graph；`xdk.graph` 不依赖 event。
@@ -61,7 +61,7 @@ health 仍不建包，复用 `xdk.runtime`。
 
 - 每个流只写自己负责的目录/文件；
 - W10 独占 `utils/compress`；
-- 不修改 `docs/design/OVERVIEW.md`、`utils/README.md`、`PLAN.md`、本文件；
+- 不修改 `docs/design/OVERVIEW.md`、`utils/README.md`、`2x计划总览历史.md`、本文件；
 - 类型名/字段/方法与盘点表一致；
 - 每个类型 14 段；README 只留索引/规则/场景/缺口；
 - 伪代码必须 XNull 形态。

@@ -10,7 +10,7 @@
 | 当前状态 | 17 个包/子包、93 个类型文档已完成；UI/desktop/显示/音频/输入/电源服务已从本基线移除；只写设计，不含实现 |
 | 文档原则 | 包级说明在包 README；类型文件按 domain 逐步落地 |
 
-> 全量能力覆盖审计见 [`COVERAGE.md`](../COVERAGE.md)。
+> 全量能力覆盖审计见 [`能力覆盖审计.md`](../能力覆盖审计.md)。
 
 
 ---
@@ -83,13 +83,13 @@ L0  language/compiler    annotations
 | 设备/串口 | `@Device`、`@Gpio`、`@I2cAddress`、`@SerialBinding` | 设备/引脚/地址注册与参数检查 |
 | GPU/张量/线代 | `@GpuKernel`、`@TensorOp`、`@LinalgOp` | kernel/算子入口与包装生成 |
 
-本层领域注解均为 planned；处理器/生成物未实现，不得写成已生效。完整矩阵见 [`ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md) §5。注解不替代显式设备/流/缓冲 API；处理器不得执行网络/任意文件写入，也不得在运行时反射扫描。
+本层领域注解均为 planned；处理器/生成物未实现，不得写成已生效。完整矩阵见 [`注解系统.md`](../注解系统.md) §5。注解不替代显式设备/流/缓冲 API；处理器不得执行网络/任意文件写入，也不得在运行时反射扫描。
 
 ## 4. 文档索引
 
 | 文档 | 内容 |
 | --- | --- |
-| `os/PLAN.md` | `xdk.os` 类型文档批次计划与状态 |
+| `os/2x计划总览历史.md` | `xdk.os` 类型文档批次计划与状态 |
 | `os/WORK-ALLOCATION.md` | 并行工作分配、冲突分析与集成校验 |
 | `os/README.md` | `xdk.os` 包设计、类型索引、`OsHost` 服务面、场景、安全 |
 | `os/OsKind.md` | OS 类型枚举 |

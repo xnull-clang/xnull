@@ -75,7 +75,7 @@ core ────────┼─ net/jwt/sql
 | `xdk.mcp` | `@Tool`、`@Resource`、`@Prompt` | MCP 能力清单 |
 | `xdk.agent` | `@AgentReceiver`、`@AgentProcessor`、`@AgentExporter`、`@PipelineSpec` | 采集/处理/导出管线 |
 
-本层领域注解均为 planned；处理器/生成物未实现，不得写成已生效。完整矩阵与处理器规则见 [`ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md) §5。领域注解定义在所属包；处理器必须显式启用，生成结果确定、可重现并带来源标记。
+本层领域注解均为 planned；处理器/生成物未实现，不得写成已生效。完整矩阵与处理器规则见 [`注解系统.md`](../注解系统.md) §5。领域注解定义在所属包；处理器必须显式启用，生成结果确定、可重现并带来源标记。
 
 ## 4. 工作流
 
@@ -131,7 +131,7 @@ W10 CLI 增强    8（计入 core，不计入 solutions）
 本文件是总范围；各工作流并行执行，父级统一集成：
 
 1. 校验 10 个工作流的文件与 14 段；
-2. 更新  CLI 索引、 总索引、`COVERAGE.md`；
+2. 更新  CLI 索引、 总索引、`能力覆盖审计.md`；
 3. 全量命名/链接/伪代码扫描；
 4. 输出可编码状态。
 

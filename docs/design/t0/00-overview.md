@@ -198,7 +198,7 @@ K/X 是**范围标签，不是子阶段**：一个包一个验收门、一份最
 
 - T0-K 可以继续交付并标 `Implemented`/`Verified`；
 - 包状态标 `Partial`，不得标 `complete`；
-- 阻塞项必须登记到 `src/xdk/PLAN.md`，写明依赖、场景、解除条件。
+- 阻塞项必须登记到 `src/xdk/2x计划总览历史.md`，写明依赖、场景、解除条件。
 
 | 包 | T0-K（验收底线） | T0-X（同阶段完成） |
 | --- | --- | --- |
@@ -329,7 +329,7 @@ math → time → io → fs → sys → log → config → cli。
 - `src/ffi/capabilities.tsv`：14 包的 package/capability/owner/L2/L1/test/scenario/status 机器可读表；
 - `src/toolchain/check_layers.py`：G1 所有权、G2 符号闭环、G3 三组镜像，JSON 输出，退出 0/1；
 - `src/toolchain/layer-allowlist.tsv`：每条带 `remove_batch`；0.9.0 允许非空，1.0.0 必须为空；
-- `docs/design/DET-01.md`：内存策略判定表的权威条目（判定表 + 正反例）。
+- `docs/design/DET-01内存策略决策.md`：内存策略判定表的权威条目（判定表 + 正反例）。
 
 ## 8. 文档索引与完成度
 
@@ -372,7 +372,7 @@ math → time → io → fs → sys → log → config → cli。
 3. 批内按依赖顺序写场景（先失败）、实现 T0-K/T0-X；
 4. 批内不跑门禁、不提交、不更新文档，也不因单条完成而结束；
 5. 批次末跑一次 mini base/full；
-6. 批次末更新一次追溯矩阵与 `src/xdk/PLAN.md`；
+6. 批次末更新一次追溯矩阵与 `src/xdk/2x计划总览历史.md`；
 7. 批次末一次提交，状态从 `Implemented` 到 `Verified`，再标 `complete`；
 8. 批次末汇报一次。
 

@@ -31,8 +31,8 @@ Still to watch:
 
 ## 3. Package status
 
-状态仪表盘见 [`STATUS.md`](STATUS.md)；下表是 2026-11-21 审计快照，两者冲突时以 `STATUS.md` +
-`src/xdk/PLAN.md` 的最新记录为准。
+状态仪表盘见 [`状态台账.md`](../../状态台账.md)；下表是 2026-11-21 审计快照，两者冲突时以 `状态台账.md` +
+`src/xdk/2x计划总览历史.md` 的最新记录为准。
 
 | Package | Design | Implementation | Gate | Blocker |
 | --- | --- | --- | --- | --- |

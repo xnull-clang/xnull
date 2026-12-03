@@ -1,11 +1,11 @@
 #  状态总表（Dashboard）
 
-> **1.x 状态仪表盘**：本表记录旧 `01`–`16` 批次；2.x 包/阶段/状态以 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) 为准，不把本表当 2.x 计划。
+> **1.x 状态仪表盘**：本表记录旧 `01`–`16` 批次；2.x 包/阶段/状态以 [`../包地图.md`](../包地图.md) 为准，不把本表当 2.x 计划。
 
 | 项 | 值 |
 | --- | --- |
 | 作用 | 把 `01`–`16` 的实现状态、源码路径、K/X 账本集中到一页； `annotations` 单列在 §2 |
-| 权威 | API 形态以 `core/` 为准（ 以 `../annotations` 为准）；实现状态以本表、`AUDIT.md`、`src/xdk/PLAN.md` 为准 |
+| 权威 | API 形态以 `core/` 为准（ 以 `../annotations` 为准）；实现状态以本表、`AUDIT.md`、`src/xdk/2x计划总览历史.md` 为准 |
 | 更新 | 只在实现/门禁变化时更新；纯 API 设计变化不更新本表 |
 | 注意 | 本表是**状态仪表盘**，不是新的 API 规范；不复制类/方法契约 |
 
@@ -63,7 +63,7 @@
 
 - `Partial` 不得写成 `Verified`；
 - 设计稿不得写成 `Verified`；
-- 包状态变化时，同时更新 `AUDIT.md` 与 `src/xdk/PLAN.md`；
+- 包状态变化时，同时更新 `AUDIT.md` 与 `src/xdk/2x计划总览历史.md`；
 - API 变化只改 `core/`，不改本表的契约列（本表没有契约列）。
 
 ---
@@ -81,7 +81,7 @@
 ## 5. 相关文档
 
 - 类级设计：`core/`
-- 注解包：`annotations/`（架构见 [`../ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md)）
+- 注解包：`annotations/`（架构见 [`../注解系统.md`](../注解系统.md)）
 - 客户端/服务器画像：`core/CORE-PROFILES.md`
 - 平台/硬件边界：`core/PLATFORM-BOUNDARY.md`
 - 审计：`AUDIT.md`

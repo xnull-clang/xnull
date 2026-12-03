@@ -7,10 +7,10 @@
 | Branch | `core-evidence` |
 | Date | 2026-11-22 |
 | Scope | R4 evidence gaps only; no merge, no ledger edit |
-| Ledger owner | `docs/design/MINI-1.0.md` §15 (user-owned; **not modified** here) |
+| Ledger owner | `docs/design/mini10发布计划.md` §15 (user-owned; **not modified** here) |
 
 This file is the evidence attachment for the R4 ledger. It does not change any
-status in `MINI-1.0.md`; the ledger remains the user-owned source of record.
+status in `mini10发布计划.md`; the ledger remains the user-owned source of record.
 Only the API-manifest count and the U3/U5 status wording were refreshed in
 `C1-U0-U5-EVIDENCE.md`/`AUDIT.md`; no independent reviewer signature was added.
 
@@ -1151,7 +1151,7 @@ This batch (B2 stdio adapter + B8 log pipeline):
 
 Deliberately untouched:
 
-- `docs/design/MINI-1.0.md` (ledger owner; user asked not to edit).
+- `docs/design/mini10发布计划.md` (ledger owner; user asked not to edit).
 - `docs/design/t0/C1-U0-U5-EVIDENCE.md`: only the base commit, manifest count,
   and U3/U5 status wording were refreshed; U5 remains human-pending, not a
   human PASS.
@@ -1174,7 +1174,7 @@ This batch (text/errors strict candidates):
   W6 registry plus positive/negative gate.
 - `src/mini/tests/r4_evidence.sh`: builder case and the registry test.
 - `docs/design/t0/01-errors.md`, `docs/design/t0/05-text.md`,
-  `docs/design/t0/AUDIT.md`, `src/xdk/PLAN.md`: contract, version, and
+  `docs/design/t0/AUDIT.md`, `src/xdk/2x计划总览历史.md`: contract, version, and
   evidence-cell updates (no signature).
 - `src/ffi/capabilities.tsv`, `src/ffi/api-manifest.tsv`: `StringBuilder`
   symbol and the new scenarios.
@@ -1210,7 +1210,7 @@ This batch (config/log/cli/meta/bytes optimized candidates + deferred packets):
 
 Deliberately not touched in this batch:
 
-- `docs/design/MINI-1.0.md` (ledger owner; user asked not to edit).
+- `docs/design/mini10发布计划.md` (ledger owner; user asked not to edit).
 - `docs/design/t0/C1-U0-U5-EVIDENCE.md` and `AUDIT.md` signatures.
 - `src/xdk/cli/Cli.x` still does not import `xdk.config`; `resolveValue` takes
   the config value as an argument to keep the layer direction clean.

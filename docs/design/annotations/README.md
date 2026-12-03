@@ -7,10 +7,10 @@
 | 稳定性 | `preview`（已实现：14 类型 + Registry + 编译器注解管线） |
 | 上游依赖 | 语言核心标量与容器（`String`、`Int`、`Long`、`Float`、`Double`、`Char`、`Bool`、`List`、`Map`）；无其他 XDK 包 |
 | 下游使用 | 编译器前端/语义分析/生成器、构建调度器、运行时注册表查询方、IDE/文档工具、各领域注解 |
-| 权威设计 | [`ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md) |
+| 权威设计 | [`注解系统.md`](../注解系统.md) |
 | 语言语法 | [`solution-02-object-programming.md`](../../solution-02-object-programming.md) §12（S2 3.6.0，摘要） |
 | 权威注解方案 | [`solution-03-annotation.md`](../../solution-03-annotation.md)（S3 1.0.0） |
-| 计划背景 | [`ANNOTATION-PLAN.md`](../ANNOTATION-PLAN.md) |
+| 计划背景 | [`注解实施计划.md`](../注解实施计划.md) |
 | 目录规范 | [`../core/README.md`](../core/README.md) |
 
 ---
@@ -95,7 +95,7 @@ P1 annotations
 规则：
 
 - `annotations` 先冻结，因为编译器/工具链/各领域包都依赖注解目标、保留、值树和处理器合同。
-- 2.x 顺序以 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) 为准；1.x 旧账本不回改。
+- 2.x 顺序以 [`../包地图.md`](../包地图.md) 为准；1.x 旧账本不回改。
 - 本包不依赖 `xdk.errors`、`xdk.runtime`、`xdk.meta`；处理器结果用诊断对象，不用 `Result`，因此不会形成 `annotations → errors → annotations` 环。
 - 领域注解包可以依赖本包；本包不得反向依赖领域包。
 
@@ -229,7 +229,7 @@ AnnotationValue? name = set.first("app.Marker")?.valueOrNull("name")
 
 | # | 缺口/冲突 | 现状 | 处置 |
 | --- | --- | --- | --- |
-| G1 | S2 §12 与 `ANNOTATION-PLAN.md` 的同步 | S2 §12.4/§12.5 已清理冲突：构建期处理器/生成支持，运行期处理器不支持；计划已更新 | 已关闭（S2 3.6.0 / S3 1.0.0） |
+| G1 | S2 §12 与 `注解实施计划.md` 的同步 | S2 §12.4/§12.5 已清理冲突：构建期处理器/生成支持，运行期处理器不支持；计划已更新 | 已关闭（S2 3.6.0 / S3 1.0.0） |
 | G2 | `deinit` 目标 | 已新增 `AnnotationTarget.Deinit`，与 S2 §12/S3 §3 对齐 | 已关闭 |
 | G3 | `@Repeatable` 语义 | S2 内建表已改为强制；重复注解保留顺序 | 已关闭 |
 | G4 | 注解声明模型 | `@annotation` 字段/默认值/常量类型不在本包 14 类型内 | 编译器内部模型；需要单独设计文档或语言规范章节 |
@@ -295,11 +295,11 @@ AnnotationValue? name = set.first("app.Marker")?.valueOrNull("name")
 
 ## 10. 变更记录
 
-- 2026-11-22：首版。按 `ANNOTATION-SYSTEM.md` 建立 `xdk.annotations`  包，交付 14 个类型文件与包 README；标注 S2 §12/`ANNOTATION-PLAN.md` 与新设计的冲突为待冻结缺口。
+- 2026-11-22：首版。按 `注解系统.md` 建立 `xdk.annotations`  包，交付 14 个类型文件与包 README；标注 S2 §12/`注解实施计划.md` 与新设计的冲突为待冻结缺口。
 - 2026-11-22：`AnnotationTarget` 对齐为 11 目标（含 `Deinit` 与元注解目标 `Annotation`），并补 `AnnotationInfo` 规范名、`AnnotationElement` 视图和 `AnnotationRegistry.targetKey`。
 - 2026-11-22：B2.3 定义 Runtime 注册表 v1 与生成入口；B2-fix 统一 `annotation:` 目标键、枚举不可为 null、Float 作为 Double 别名。
 - 2026-11-22：S2 注解收口：跨包注解 use 预解析（`11298b82`）、`Deinit` 声明与 GC 钩子（`20f82bf5`）、`TypeUse` 前置语法与注册表（`ab7e2a47`）；11 个目标均有合法挂载点。
-- 2026-11-22：S2 升到 3.6.0，并由 S3 1.0.0 接管完整注解语义：元注解强制、构建期处理器/生成与 `Runtime` 静态 Registry；`ANNOTATION-CATALOG.md`/`ANNOTATION-ADOPTION.md` 建立 93 条注解目录与 76 包采用矩阵；领域注解均为 planned。
+- 2026-11-22：S2 升到 3.6.0，并由 S3 1.0.0 接管完整注解语义：元注解强制、构建期处理器/生成与 `Runtime` 静态 Registry；`注解目录.md`/`注解采用矩阵.md` 建立 93 条注解目录与 76 包采用矩阵；领域注解均为 planned。
 
 ---
 
@@ -323,4 +323,4 @@ AnnotationValue? name = set.first("app.Marker")?.valueOrNull("name")
 
 规则：注解是编译期契约/生成入口；处理器显式启用、沙箱、确定性、失败原子；运行时只读生成的 `AnnotationRegistry`，无反射/扫描/动态代理。
 
-完整声明与 76 包矩阵见 [`ANNOTATION-ADOPTION.md`](../ANNOTATION-ADOPTION.md)、逐条状态见 [`ANNOTATION-CATALOG.md`](../ANNOTATION-CATALOG.md)。
+完整声明与 76 包矩阵见 [`注解采用矩阵.md`](../注解采用矩阵.md)、逐条状态见 [`注解目录.md`](../注解目录.md)。

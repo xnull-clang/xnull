@@ -1,9 +1,9 @@
 # xdk.sync ——  同步原语 v1.1
 
-> **1.x legacy**：本文件是 `xdk.sync` 兼容命名/旧状态账本，不是 2.x 公共包。2.x 统一使用 [`execution/`](execution/README.md) 的 `xdk.execution`；见 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md)。
+> **1.x legacy**：本文件是 `xdk.sync` 兼容命名/旧状态账本，不是 2.x 公共包。2.x 统一使用 [`execution/`](execution/README.md) 的 `xdk.execution`；见 [`../包地图.md`](../包地图.md)。
 
 > **状态（2026-11-21）**：本文件是  v1 包级设计/实现状态账本。
-> 公开类型与方法形态以 [`core/`](README.md) 为准；状态汇总见 [`STATUS.md`](STATUS.md)；
+> 公开类型与方法形态以 [`core/`](README.md) 为准；状态汇总见 [`状态台账.md`](../../状态台账.md)；
 > 本文件的 `当前状态`、源码路径与 K/X 明细继续保留。
 
 | 项 | 值 |

@@ -7,7 +7,7 @@
 | 目标 | 让 `xdk.core` 保持可移植；让硬件/OS 差异有明确归属；不把驱动/SDK 塞进核心 |
 | 规则 | 只写设计与 XNull 声明；不写实现；不改变语言语法 |
 | 状态 | 2.x Draft；UI/desktop/显示/音频/输入/电源服务不在本基线 |
-| 落地文档 | [`../platform/os/README.md`](../platform/os/README.md)、[`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) |
+| 落地文档 | [`../platform/os/README.md`](../platform/os/README.md)、[`../包地图.md`](../包地图.md) |
 
 ---
 

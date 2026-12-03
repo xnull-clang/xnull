@@ -510,8 +510,8 @@ class ServerOptions {
 
 完整的 93 条目录和 76 包采用矩阵维护在：
 
-- [`design/ANNOTATION-CATALOG.md`](../design/ANNOTATION-CATALOG.md)
-- [`design/ANNOTATION-ADOPTION.md`](../design/ANNOTATION-ADOPTION.md)
+- [`design/注解目录.md`](../design/注解目录.md)
+- [`design/注解采用矩阵.md`](../design/注解采用矩阵.md)
 
 本方案定义模型；目录定义每个注解的精确字段和状态；采用矩阵定义每个包的预期用法。
 
@@ -874,10 +874,10 @@ class Jobs {
 ## 12. 从第 2 部分 §12 和注解设计文档迁移
 
 - 第 2 部分 §12 仍是对象模型语法摘要；完整模型指向本文件。
-- `ANNOTATION-SYSTEM.md` 是设计/实现概览；规范性注解语义必须服从本方案。
-- `ANNOTATION-CATALOG.md` 是逐注解目录；模型和状态词汇必须服从本方案。
-- `ANNOTATION-ADOPTION.md` 是 76 包采用矩阵；处理器架构和状态规则必须服从本方案。
-- `ANNOTATION-PLAN.md` 是实施计划；可以描述工作项，但不得重新定义注解语义。
+- `注解系统.md` 是设计/实现概览；规范性注解语义必须服从本方案。
+- `注解目录.md` 是逐注解目录；模型和状态词汇必须服从本方案。
+- `注解采用矩阵.md` 是 76 包采用矩阵；处理器架构和状态规则必须服从本方案。
+- `注解实施计划.md` 是实施计划；可以描述工作项，但不得重新定义注解语义。
 - 冲突时，注解语义以本方案为准；对象模型语法以第 2 部分为准；构建/工具链机制以第 8 部分为准。
 
 ## 13. 安全与安全边界
@@ -917,7 +917,7 @@ class Jobs {
 
 ## 附录 B：76 包采用矩阵
 
-矩阵维护在 [`design/ANNOTATION-ADOPTION.md`](../design/ANNOTATION-ADOPTION.md)。共 75 行：1 个 annotations 包 + 15 core + 9 network + 17 platform + 24 utils + 9 solutions。每行记录声明注解、消费注解、处理器、生成物、具体类型/成员落点和状态。
+矩阵维护在 [`design/注解采用矩阵.md`](../design/注解采用矩阵.md)。共 75 行：1 个 annotations 包 + 15 core + 9 network + 17 platform + 24 utils + 9 solutions。每行记录声明注解、消费注解、处理器、生成物、具体类型/成员落点和状态。
 
 下表是完整 75 行包矩阵。逐包权威细节在采用文档中。
 

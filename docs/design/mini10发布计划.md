@@ -2,9 +2,9 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | 已批准并本地发布 `mini-1.0.0`（`1c6f00ff`；main merge `813e52ce`）；签名/决策见 `MINI-1.0-SIGNOFF.md`；未 push |
+| 状态 | 已批准并本地发布 `mini-1.0.0`（`1c6f00ff`；main merge `813e52ce`）；签名/决策见 `mini10批准包.md`；未 push |
 | 适用 | mini 1.0 发布列车：编译器 + C runtime + XDK + 工具链 + 发布物 |
-| 权威 | P1–P10 已按 `MINI-1.0-SIGNOFF.md` 批准（P9 2026-11-21；其余 2026-11-22）；本文件是批准前账本，签名记录以 SIGNOFF 为准 |
+| 权威 | P1–P10 已按 `mini10批准包.md` 批准（P9 2026-11-21；其余 2026-11-22）；本文件是批准前账本，签名记录以 SIGNOFF 为准 |
 | 不改变 | `docs/design/core/*` 的能力契约；`CORE-CLOSURE.md` 的批次范围 |
 | 执行 | 严格按 `LOCAL_RULES.md` 第 5 号：批内不逐条验收/提交，批末一次门禁与提交 |
 | 本次范围 | 只改本文件；不改代码、core 文档、`LOCAL_RULES`、测试；不提交 |
@@ -82,8 +82,8 @@ mini compiler  +  C runtime  +  XDK  +  xnull CLI  +  发布/安装物
 
 | 状态 | 定义 | 落盘位置 |
 | --- | --- | --- |
-| `K Verified` | K 能力面可运行、场景绿；允许存在已登记的 X | 包设计 `当前状态`、`AUDIT.md` 的 K 列、`src/xdk/PLAN.md` 矩阵、`xdk/lib/xdk/PLAN.md` 镜像 |
-| `1.0 Verified` | 1.0 合同内 X 全部有唯一去向；API 清单签字；`AUDIT.md` 独立签字 | 包设计 `当前状态`、`AUDIT.md` 的 1.0 列、`src/xdk/PLAN.md` 矩阵、`xdk/lib/xdk/PLAN.md` 镜像 |
+| `K Verified` | K 能力面可运行、场景绿；允许存在已登记的 X | 包设计 `当前状态`、`AUDIT.md` 的 K 列、`src/xdk/2x计划总览历史.md` 矩阵、`xdk/lib/xdk/2x计划总览历史.md` 镜像 |
+| `1.0 Verified` | 1.0 合同内 X 全部有唯一去向；API 清单签字；`AUDIT.md` 独立签字 | 包设计 `当前状态`、`AUDIT.md` 的 1.0 列、`src/xdk/2x计划总览历史.md` 矩阵、`xdk/lib/xdk/2x计划总览历史.md` 镜像 |
 
 规则：
 
@@ -97,8 +97,8 @@ mini compiler  +  C runtime  +  XDK  +  xnull CLI  +  发布/安装物
 | 文件 | 必须落盘 | 截止 |
 | --- | --- | --- |
 | `docs/design/core/AUDIT.md` | 增加 `K`、`1.0`、`Evidence`、`Reviewer`、`Date` 列；`Gate` 只保留门禁结果；`Verified` 另起签字行 | 0.9.0 |
-| `src/xdk/PLAN.md` | 增加 `K`、`1.0`、`Owner`、`Evidence` 列 | 0.9.0 |
-| `xdk/lib/xdk/PLAN.md` | 与 `src/xdk/PLAN.md` 镜像 | 0.9.0 |
+| `src/xdk/2x计划总览历史.md` | 增加 `K`、`1.0`、`Owner`、`Evidence` 列 | 0.9.0 |
+| `xdk/lib/xdk/2x计划总览历史.md` | 与 `src/xdk/2x计划总览历史.md` 镜像 | 0.9.0 |
 | `src/ffi/capabilities.tsv` | 每个能力有稳定 id；owner、符号、证据、状态列 | 0.9.0 |
 | `src/ffi/api-manifest.tsv` | package、symbol、signature、stability、owner、status；76871532：160 symbols / 14 packages | 5 包子集 0.9.0；14 包 0.9.4（已落盘） |
 | `docs/design/core/*.md` | `当前状态` 使用 `K Verified` / `1.0 Verified` 标签 | 5 包 0.9.0；14 包 0.9.4 |
@@ -123,7 +123,7 @@ mini compiler  +  C runtime  +  XDK  +  xnull CLI  +  发布/安装物
 > **范围更正（2026-12-03）**：项目定位是 **Linux / Windows / macOS / 嵌入式** 四个平台。
 > 本文件里"Windows 原生支持默认不纳入""明确不做 Windows/嵌入式/实时"是 **1.0 交付范围** 的写法，
 > 曾被读成"项目不做 Windows/嵌入式"，属于错误信息，现予更正。
-> 1.0 实际交付 macOS + Linux；Windows 与嵌入式列入 [`PLATFORM-ROADMAP.md`](PLATFORM-ROADMAP.md) 的 1.x 路线；
+> 1.0 实际交付 macOS + Linux；Windows 与嵌入式列入 [`平台路线.md`](平台路线.md) 的 1.x 路线；
 > 工程现状（runtime 尚无 `_WIN32` 分支、嵌入式无后端）如实写在路线文档，不再写成"不做"。
 
 范围外的东西进入 `POST-1.0.md`（届时新建），不进入 1.0 批次。
@@ -670,7 +670,7 @@ package | capability | public symbol | API manifest id | scenario file | C test 
 
 - 批次 = 用户本次给出的条目；不自行增减（`LOCAL_RULES` 第 5 号）。
 - 批内不逐条跑门禁、不逐条提交、不逐条更新文档。
-- 批末顺序：完整门禁 → 更新矩阵/`PLAN.md`/状态 → 提交 → 汇报。
+- 批末顺序：完整门禁 → 更新矩阵/`2x计划总览历史.md`/状态 → 提交 → 汇报。
 - 门禁红且批内无法修复 → 停止整条链，不跳批。
 - 规范缺失 → 先写一页条款与后果，再实现（`LOCAL_RULES` 第 4 号）。
 - 与其他开发并行：优先新文件/新 worktree；不修改对方在途文件；合并前重跑 R0–R1。
@@ -682,7 +682,7 @@ package | capability | public symbol | API manifest id | scenario file | C test 
 
 > 本节是落盘时快照，只用于说明起点，不作为验收依据。包状态以 `docs/design/core/AUDIT.md` 为准；版本/行数/测试数量会变，不在门禁里比对。
 
-- 工作树：落盘前干净；`docs/design/MINI-1.0.md` 本身待提交。
+- 工作树：落盘前干净；`docs/design/mini10发布计划.md` 本身待提交。
 - 版本：mini 0.3.0；XDK 0.1.0；language 3.4.0；runtime ABI v1。
 - 测试：16 个 C runtime 测试文件；mini 侧有 lex/parser/sema/codegen/flow/class/generics/ffi/xdk/m8/m10/selfhost/resources 等脚本。
 - 性能：`m10_perf` 的 0.733s@200M 是历史本地读数；`AUDIT.md` 最新为 0.635s，且曾因机器负载出现 1.29x。1.0 以 §10.4 的中位数/归一化方法为准，不把单次读数写进计划。
@@ -702,8 +702,8 @@ package | capability | public symbol | API manifest id | scenario file | C test 
 ## 13. 与既有计划的关系
 
 - `docs/design/core/CORE-CLOSURE.md`：继续作为 core 能力收口批次；本计划只给它加 C0/C1 门禁，不改其范围。
-- `src/xdk/PLAN.md`：包矩阵与能力进度继续维护；1.0 状态以本文件的 §1.2 和 R4 为准。
-- `src/mini/PLAN.md` / `MILESTONES.md`：编译器队列与里程碑继续维护；1.0 版本阶梯以本文件为准。
+- `src/xdk/2x计划总览历史.md`：包矩阵与能力进度继续维护；1.0 状态以本文件的 §1.2 和 R4 为准。
+- `src/mini/2x计划总览历史.md` / `MILESTONES.md`：编译器队列与里程碑继续维护；1.0 版本阶梯以本文件为准。
 - `docs/design/core/*`：能力契约仍有效；与 W1 所有权冲突时，所有权按本文件，行为按原设计。
 
 ### 13.1 P9=B 文档同步 checklist（0.9.0 doc-only 批次）
@@ -713,10 +713,10 @@ CORE-CLOSURE 合并后立即做，7 个文件，一个不能漏：
 1. `docs/design/core/00-overview.md`：包矩阵/状态移除 tasks/sync，标语言内建。
 2. `docs/design/core/12-tasks.md`：语言内建、包 deprecated、移除版本 2.0。
 3. `docs/design/core/13-sync.md`：同上。
-4. `src/xdk/PLAN.md`：包矩阵移除/标记。
-5. `xdk/lib/xdk/PLAN.md`：镜像同步。
+4. `src/xdk/2x计划总览历史.md`：包矩阵移除/标记。
+5. `xdk/lib/xdk/2x计划总览历史.md`：镜像同步。
 6. `docs/design/core/AUDIT.md`：Package status 行改为内建/deprecated。
-7. `src/mini/PLAN.md`：XDK 状态同步。
+7. `src/mini/2x计划总览历史.md`：XDK 状态同步。
 
 门禁：`diff -qr src/xdk xdk/lib/xdk` + `xdk.sh` + 文档 grep（不得再把 tasks/sync 列为 1.0 包）。
 
@@ -851,7 +851,7 @@ CORE-CLOSURE 合并后立即做，7 个文件，一个不能漏：
 | C0/C0b/C1/U 都在文件里且逐条可判定 | 条目已落盘；状态见 §16.2 |
 | X 账本在文件里，逐项有证据态/提议态/候选态 | 0 signed closed；41 strict evidenced；0 strict candidate；10 optimized proposed；0 optimized candidate；3 deferred candidate；9 out-of-scope/deferred；26 个输入 post 项已重评 |
 | 没有裸“post-1.0”项 | 条目已落盘；26 个输入 post 项全部有状态；0 项 signed closed；状态见 §16.2 |
-| 只改 `docs/design/MINI-1.0.md` | 条目已落盘；状态见 §16.2 |
+| 只改 `docs/design/mini10发布计划.md` | 条目已落盘；状态见 §16.2 |
 | P1/P10 标记待签，P9 保持已定 B | 条目已落盘；状态见 §16.2 |
 | P1=B 与 R8/W10=C 的冲突显式写出 | 条目已落盘；状态见 §16.2 |
 | P10=B 的中英文档成本写入 W12 | 条目已落盘；状态见 §16.2 |

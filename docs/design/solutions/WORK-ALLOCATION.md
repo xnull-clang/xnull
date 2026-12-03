@@ -1,6 +1,6 @@
 # solutions 工作分配与执行分析
 
-> **历史记录**：本表是 2026-11-21 批次；`xdk.net.service` 已归 L5 网络层，solutions 现为 9 包 / 122 类型。当前包/阶段/计数以 [`../PACKAGE-MAP.md`](../PACKAGE-MAP.md) 为准。
+> **历史记录**：本表是 2026-11-21 批次；`xdk.net.service` 已归 L5 网络层，solutions 现为 9 包 / 122 类型。当前包/阶段/计数以 [`../包地图.md`](../包地图.md) 为准。
 
 | 项 | 值 |
 | --- | --- |
@@ -32,7 +32,7 @@
 - 各工作流目录互不相交；W10 只改 `../core/cli`。
 - 共享文件由集成者修改：
   - `docs/design/README.md`
-  - `docs/design/COVERAGE.md`
+  - `docs/design/能力覆盖审计.md`
   - `docs/design/core/cli/README.md`（仅 W10 可改，集成者复核）
 - 不重复既有包：
   - embedded 复用 `xdk.device`/`xdk.serial`；
@@ -67,7 +67,7 @@
 3. `check_doc_naming.py docs/design`；
 4. 相对链接 0 broken；
 5. 扫描非 XNull 写法；
-6. 更新  总索引、 CLI 索引、`COVERAGE.md`；
+6. 更新  总索引、 CLI 索引、`能力覆盖审计.md`；
 7. 确认无代码/脚本改动。
 
 ---

@@ -1,7 +1,7 @@
 # 非 UI 能力补齐计划
-> 状态：历史：早期补齐计划，进度见 docs/STATUS.md
+> 状态：历史：早期补齐计划，进度见 docs/状态台账.md
 
-> **历史记录**：本文件记录 2026-11-21 的非 UI 补齐批次，已由 [`ARCHITECTURE.md`](ARCHITECTURE.md) 与 [`PACKAGE-MAP.md`](PACKAGE-MAP.md) 取代。UI/desktop 在 2.x 中已移除，不是“暂缓”。
+> **历史记录**：本文件记录 2026-11-21 的非 UI 补齐批次，已由 [`架构基线.md`](架构基线.md) 与 [`包地图.md`](包地图.md) 取代。UI/desktop 在 2.x 中已移除，不是“暂缓”。
 
 | 项 | 值 |
 | --- | --- |
@@ -49,7 +49,7 @@
 并行规则：
 
 - 每个流只写自己的目录；
-- 不修改 `network/README.md`、`platform/README.md`、`COVERAGE.md`、`PLAN.md`；
+- 不修改 `network/README.md`、`platform/README.md`、`能力覆盖审计.md`、`2x计划总览历史.md`；
 - 类型名/字段/方法与本文件一致；
 - 每类型 14 段；包 README 只做索引/规则/场景/缺口；
 - 伪代码只用 XNull。
@@ -75,7 +75,7 @@
 3. `check_doc_naming.py` PASS；
 4. 相对链接 0 broken；
 5. 扫描非 XNull 写法；
-6. 更新 `network/README.md`、`platform/README.md`、`COVERAGE.md`；
+6. 更新 `network/README.md`、`platform/README.md`、`能力覆盖审计.md`；
 7. 无代码/脚本改动。
 
 ---
@@ -105,4 +105,4 @@ Device      9 类型
 - 类型索引 = 文件数；
 - 不出现 UI/桌面类型；
 - 不出现驱动/裸设备 ioctl 公共 API；
-- `COVERAGE.md` 的 §4.1 明确缺包只保留 UI 相关项与 X。
+- `能力覆盖审计.md` 的 §4.1 明确缺包只保留 UI 相关项与 X。

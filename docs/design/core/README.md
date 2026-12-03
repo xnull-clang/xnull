@@ -108,7 +108,7 @@ xdk.core
 
 规则：
 
--  `annotations` 是独立层，位于 core 之前；其元模型/元注解/处理器合同见 [`../annotations/README.md`](../annotations/README.md) 与 [`../ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md)。
+-  `annotations` 是独立层，位于 core 之前；其元模型/元注解/处理器合同见 [`../annotations/README.md`](../annotations/README.md) 与 [`../注解系统.md`](../注解系统.md)。
 - core 既有 `01`–`15` 编号保持不变，以免破坏 `01`–`16` 状态账本与 `core-batches.sh`；annotations 先于 `01` 冻结。
 - 后面的包可以依赖前面的包；反向依赖禁止。
 - 一个包未冻结，不开始下一个包。

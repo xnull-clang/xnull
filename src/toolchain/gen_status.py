@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 docs/STATUS.md：完成度唯一台账。
+"""生成 docs/状态台账.md：完成度唯一台账。
 
 数字全部来自仓库内可复算的源：
 - src/xdk/xdk2-packages.tsv —— 包 / 类型 / 状态（唯一权威计数）
@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TSV = os.path.join(ROOT, "src/xdk/xdk2-packages.tsv")
 X2 = os.path.join(ROOT, "src/mini/tests/xdk2")
 KF = os.path.join(X2, "known-failures.txt")
-OUT = os.path.join(ROOT, "docs/STATUS.md")
+OUT = os.path.join(ROOT, "docs/状态台账.md")
 
 
 def load_packages():
@@ -166,7 +166,7 @@ def main():
     body.append("| 夜间全量（cron 02:00 CST） | 跑 74 场景 | 不跑 | 不跑 | `xdk2-nightly` 仅 ubuntu-latest |")
     body.append("")
     body.append("Windows 的准确结论：**未支持**，不是“部分支持”。运行时、FFI、构建脚本均按 POSIX 写，")
-    body.append("没有 `_WIN32` 分支，也没有 Windows CI。要支持需另开平台适配，不在 1.0 交付范围内（见 `docs/design/PLATFORM-ROADMAP.md`）。\n")
+    body.append("没有 `_WIN32` 分支，也没有 Windows CI。要支持需另开平台适配，不在 1.0 交付范围内（见 `docs/design/平台路线.md`）。\n")
 
     body.append("## 2. 包完成度分档\n")
     body.append(tier_table())
@@ -202,7 +202,7 @@ def main():
     body.append("| 7 | `main.x` 16.6k 行单文件、无优化层 | 结构债 | 已有方案，未动工 |")
     body.append("")
     body.append("## 5. 文档地图\n")
-    body.append("见 `docs/INDEX.md`：每篇文档标了“现行 / 历史 / 已废弃”，不再靠猜。\n")
+    body.append("见 `docs/文档地图.md`：每篇文档标了“现行 / 历史 / 已废弃”，不再靠猜。\n")
 
     text = "\n".join(body)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:

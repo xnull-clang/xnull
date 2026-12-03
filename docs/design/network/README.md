@@ -7,8 +7,8 @@
 | 稳定性 | `preview` |
 | 文档原则 | 每包 README + 每类型一个 PascalCase 文件 |
 
-> 全量能力覆盖审计见 [`COVERAGE.md`](../COVERAGE.md)。
-> net 的 API 广度与方法面见 [`API-SURFACE.md`](API-SURFACE.md)；跨域场景与能力分析见 [`SCENARIOS.md`](../SCENARIOS.md)、[`CAPABILITY.md`](../CAPABILITY.md)。
+> 全量能力覆盖审计见 [`能力覆盖审计.md`](../能力覆盖审计.md)。
+> net 的 API 广度与方法面见 [`接口面旧稿.md`](../接口面旧稿.md)；跨域场景与能力分析见 [`场景设计.md`](../场景设计.md)、[`能力面分析.md`](../能力面分析.md)。
 
 
 ---
@@ -88,7 +88,7 @@
 | `sql` | `@Sql`、`@Param`、`@Row`、`@Column` | DAO、参数绑定、行映射 |
 | `jwt` | `@JwtClaim`、`@JwtHeaderField` | claims/header 映射 |
 
-本层领域注解均为 planned；处理器/生成物未实现，不得写成已生效。完整矩阵与处理器规则见 [`ANNOTATION-SYSTEM.md`](../ANNOTATION-SYSTEM.md) §5。注解参数只在编译期求值；生成代码带 `generated` 标记，处理器必须由包/项目显式启用。
+本层领域注解均为 planned；处理器/生成物未实现，不得写成已生效。完整矩阵与处理器规则见 [`注解系统.md`](../注解系统.md) §5。注解参数只在编译期求值；生成代码带 `generated` 标记，处理器必须由包/项目显式启用。
 
 ## 5. 检查
 

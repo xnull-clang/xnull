@@ -28,7 +28,7 @@
 - 所有 domain 只依赖 `xdk.os` 基础类型与 core；彼此不依赖。
 - 每个 domain 的 README 与类型文件只在自己的目录内，互不覆盖。
 - 共享文件：
-  - `docs/design/PLAN.md`
+  - `docs/design/2x计划总览历史.md`
   - `docs/design/README.md`
   - `docs/design/platform/README.md`
   由集成者最后统一修改，工作流不得改。
@@ -49,7 +49,7 @@
 
 - 每个流只写自己的目录；
 - 不新建共享类型；
-- 不修改 `PLAN.md`、`t2` 总 README、core/t1 文档；
+- 不修改 `2x计划总览历史.md`、`t2` 总 README、core/t1 文档；
 - 类型名/字段/方法与现有 domain README 一致；
 - 所有类型 14 段；README 只留索引/规则/场景/缺口。
 
@@ -64,7 +64,7 @@
 3. `check_doc_naming.py docs/design/platform/os docs/design/core`；
 4. 相对链接检查 0 broken；
 5. 扫描非 XNull 写法：`self(...)`、`self._private`、`new T()`、`// ...`、Python 式 `if` 表达式；
-6. 更新 `PLAN.md` 批次状态为全部完成；
+6. 更新 `2x计划总览历史.md` 批次状态为全部完成；
 7. 更新 `README.md` 与 `../README.md`（只在需要时）；
 8. 不提交代码；提交由用户决定。
 
@@ -90,4 +90,4 @@ domain README：全部 index-only（0 代码围栏）
 - 所有链接可达；
 - 参数命名检查 PASS；
 - 无代码/脚本改动；
-- `PLAN.md` 不再有“待做”状态。
+- `2x计划总览历史.md` 不再有“待做”状态。
