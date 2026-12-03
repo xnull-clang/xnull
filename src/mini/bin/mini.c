@@ -11343,8 +11343,14 @@ static void xn_Cls_CGen_emitTaskAdapter(xn_Cls_CGen *self, int64_t i) {
   xn_Cls_CGen_emit(self, ({ rt_string *xn_t1351 = ({ rt_string *xn_t1349 = rt_string_from_c("static int32_t xn_task_body_"); rt_string *xn_t1350 = xn_str_int(i); xn_concat(xn_t1349, xn_t1350); }); rt_string *xn_t1352 = rt_string_from_c("(void *env, xrt_context *ctx, xrt_task_result *out) {"); xn_concat(xn_t1351, xn_t1352); }));
   xn_Cls_CGen_emit(self, rt_string_from_c("  xn_closure *xn_cl = (xn_closure *)env;"));
   if (xn_Cls_CGen_lambdaHasParams(self, ((xn_Cls_AstNode *)xn_arr_o_get(self->lambdas, i)))) {
-    xn_Cls_CGen_emit(self, rt_string_from_c("  (void)ctx;"));
-    xn_Cls_CGen_emit(self, rt_string_from_c("  xn_Result r = ((xn_Result (*)(void *))xn_cl->fn)(xn_cl->env);"));
+    rt_string * pt = xn_Cls_CGen_lambdaFirstParamType(self, ((xn_Cls_AstNode *)xn_arr_o_get(self->lambdas, i)));
+    if (xn_str_eq(pt, rt_string_from_c("Context"))) {
+      xn_Cls_CGen_emit(self, rt_string_from_c("  xn_Result r = ((xn_Result (*)(void *, xrt_context *))xn_cl->fn)(xn_cl->env, ctx);"));
+    }
+    else {
+      xn_Cls_CGen_emit(self, rt_string_from_c("  (void)ctx;"));
+      xn_Cls_CGen_emit(self, rt_string_from_c("  xn_Result r = ((xn_Result (*)(void *))xn_cl->fn)(xn_cl->env);"));
+    }
   }
   else {
     if (xn_str_eq(xn_Cls_CGen_lambdaMode(self, i), rt_string_from_c("task"))) {

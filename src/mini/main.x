@@ -9228,8 +9228,13 @@ class CGen {
         self.emit("static int32_t xn_task_body_" + str(i) + "(void *env, xrt_context *ctx, xrt_task_result *out) {")
         self.emit("  xn_closure *xn_cl = (xn_closure *)env;")
         if self.lambdaHasParams(self.lambdas.get(i)) {
-            self.emit("  (void)ctx;")
-            self.emit("  xn_Result r = ((xn_Result (*)(void *))xn_cl->fn)(xn_cl->env);")
+            String pt = self.lambdaFirstParamType(self.lambdas.get(i))
+            if pt == "Context" {
+                self.emit("  xn_Result r = ((xn_Result (*)(void *, xrt_context *))xn_cl->fn)(xn_cl->env, ctx);")
+            } else {
+                self.emit("  (void)ctx;")
+                self.emit("  xn_Result r = ((xn_Result (*)(void *))xn_cl->fn)(xn_cl->env);")
+            }
         } else if self.lambdaMode(i) == "task" {
             self.emit("  xn_Result r = ((xn_Result (*)(void *, xrt_context *))xn_cl->fn)(xn_cl->env, ctx);")
         } else {
