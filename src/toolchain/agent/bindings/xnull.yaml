@@ -1,0 +1,535 @@
+version: 1
+project: xnull
+updated: '2026-12-03'
+work_hosts:
+- windows_host_wsl2
+- linux_vm
+- ci_linux
+- ci_macos
+shared_write_points:
+- path: docs/状态台账.md
+  writer: orchestrator
+  rule: only_via_gen_status
+  command: python3 src/toolchain/gen_status.py
+- path: docs/文档地图.md
+  writer: period_arch
+  rule: single_writer
+- path: docs/devlog/
+  writer: orchestrator
+  rule: append_only_from_reports
+- path: src/xdk/xdk2-packages.tsv
+  writer: period_arch_or_xdk_arch
+  rule: single_writer_same_batch_as_contracts
+- path: src/mini/main.x
+  writer: compiler_token_holder
+  rule: exclusive_fifo_token
+- path: src/mini/build.sh
+  writer: toolchain_or_seed_compiler
+  rule: exclusive_with_compiler_token
+- path: .github/workflows/ci.yml
+  writer: toolchain
+  rule: single_writer
+concurrency_caps:
+  seed: 4
+  growth: 8
+  mature: 13
+planned_paths:
+- release/1.0/
+- src/mini/bench/
+- src/runtime/win32/
+- src/runtime/posix/
+- src/runtime/embedded/
+- src/ffi/platform/
+- src/xdk/gpu/
+- src/xdk/serial/
+- src/xdk/device/
+- docs/xnull/示例与教程/
+periods:
+  seed:
+    phase_range:
+    - P0
+    - P3
+    deliver_platforms:
+    - linux
+    gate_platforms:
+    - macos_compile
+    windows_compile_smoke: non_blocking_warning
+    forbidden_platforms:
+    - windows_native_runtime
+    - embedded_runtime
+    allowed_layers:
+    - L0
+    - L1
+    - L2
+    - L3
+    forbidden_layers:
+    - L4
+    - L5
+    - L6
+    - L7
+    - L8
+    allowed_packages:
+    - src/xdk/core/errors
+    - src/xdk/core/meta
+    - src/xdk/core/bytes
+    - src/xdk/core/collections
+    - src/xdk/core/math
+    - src/xdk/core/time
+    - src/xdk/core/runtime
+    - src/xdk/text
+    - src/xdk/execution
+    - src/xdk/io
+    - src/xdk/fs
+    - src/xdk/log
+    - src/xdk/config
+    - src/xdk/cli
+    frozen:
+    - docs/design/t0/
+    - docs/design/release/
+    - docs/design/archive/
+    - release/1.0
+    agents:
+      seed.arch:
+        write:
+        - docs/xnull/
+        - docs/design/架构基线.md
+        - docs/design/包地图.md
+        - docs/design/设计一致性.md
+        - docs/design/平台路线.md
+        - docs/design/分支策略.md
+        - docs/文档地图.md
+        - src/xdk/xdk2-packages.tsv
+        read_only:
+        - src/
+        - docs/状态台账.md
+        - docs/design/t0/
+        - docs/design/release/
+        capacity:
+          write_items: 1
+          read_items: 1
+      seed.compiler:
+        write:
+        - src/mini/
+        - src/cli/
+        - src/toolchain/processors/
+        read_only:
+        - docs/xnull/
+        - docs/design/annotations/
+        - src/runtime/
+        capacity:
+          write_items: 1
+          read_items: 1
+      seed.runtime_ffi:
+        write:
+        - src/runtime/
+        - src/ffi/
+        - docs/design/core/runtime/
+        - docs/design/core/execution/
+        - docs/design/core/errors/
+        - docs/design/platform/os/
+        read_only:
+        - src/mini/
+        - src/xdk/
+        capacity:
+          write_items: 1
+          read_items: 1
+      seed.xdk:
+        write:
+        - src/xdk/core/errors/
+        - src/xdk/core/meta/
+        - src/xdk/core/bytes/
+        - src/xdk/core/collections/
+        - src/xdk/core/math/
+        - src/xdk/core/time/
+        - src/xdk/core/runtime/
+        - src/xdk/text/
+        - src/xdk/execution/
+        - src/xdk/io/
+        - src/xdk/fs/
+        - src/xdk/log/
+        - src/xdk/config/
+        - src/xdk/cli/
+        - xdk/
+        - src/mini/tests/xdk2/
+        read_only:
+        - src/runtime/
+        - src/ffi/
+        capacity:
+          write_items: 1
+          read_items: 1
+    gates:
+      S-G0:
+        evidence:
+        - python3 src/toolchain/check_doc_counts.py
+        - python3 src/toolchain/check_links.py
+        - python3 src/toolchain/check_layers.py
+        - python3 src/toolchain/check_error_codes.py
+        - python3 src/toolchain/check_annotation_surface.py
+      S-G1:
+        evidence:
+        - sh src/mini/build.sh
+      S-G2:
+        evidence:
+        - ./src/mini/tests/xdk_core.sh
+        - ./src/mini/tests/diagnostics.sh
+        - ./src/mini/tests/sema.sh
+        - ./src/mini/tests/codegen.sh
+      S-G3:
+        evidence:
+        - A8 正负例与生成场景
+      S-G4:
+        evidence:
+        - xdk2 core 子集场景绿且 known-failures 记账
+      S-G5:
+        evidence:
+        - CI gate macos-latest 绿
+      S-G6:
+        evidence:
+        - python3 src/toolchain/gen_api_manifest.py
+      S-G7:
+        evidence:
+        - Windows 侧构建记录
+  growth:
+    phase_range:
+    - P4
+    - P7
+    deliver_platforms:
+    - linux
+    - macos
+    gate_platforms:
+    - linux_full
+    - macos_full
+    - windows_primitives_compile
+    forbidden_platforms:
+    - embedded_runtime_delivery
+    allowed_layers:
+    - L0
+    - L1
+    - L2
+    - L3
+    - L4
+    - L5
+    - L7
+    forbidden_layers:
+    - L6
+    - L8
+    allowed_package_prefixes:
+    - src/xdk/codec
+    - src/xdk/crypto
+    - src/xdk/compress
+    - src/xdk/random
+    - src/xdk/uuid
+    - src/xdk/stats
+    - src/xdk/functional
+    - src/xdk/graph
+    - src/xdk/toml
+    - src/xdk/yaml
+    - src/xdk/xml
+    - src/xdk/net
+    - src/xdk/sql
+    - src/xdk/jwt
+    - src/xdk/cache
+    - src/xdk/queue
+    - src/xdk/schedule
+    - src/xdk/event
+    - src/xdk/resilience
+    - src/xdk/metrics
+    - src/xdk/trace
+    - src/xdk/audit
+    - src/xdk/terminal
+    - src/xdk/i18n
+    - src/xdk/test
+    - src/xdk/validate
+    frozen:
+    - docs/design/t0/
+    - docs/design/release/
+    - docs/design/archive/
+    - release/1.0
+    - docs/xnull/语言方案00-语言能力.md
+    agents:
+      growth.arch:
+        write:
+        - docs/xnull/
+        - docs/design/架构基线.md
+        - docs/design/包地图.md
+        - docs/design/设计一致性.md
+        - src/xdk/xdk2-packages.tsv
+        read_only:
+        - src/
+        - docs/状态台账.md
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.frontend_backend:
+        write:
+        - src/mini/main.x
+        - src/mini/bin/mini.c
+        - src/mini/build.sh
+        - src/mini/tests/
+        read_only:
+        - docs/xnull/
+        - docs/design/compiler/
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.midend:
+        write:
+        - src/mini/main.x
+        - src/toolchain/processors/
+        - docs/design/annotations/
+        read_only:
+        - docs/xnull/语言方案03-注解.md
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.runtime_ffi:
+        write:
+        - src/runtime/
+        - src/ffi/
+        - docs/design/core/runtime/
+        - docs/design/core/execution/
+        read_only:
+        - src/mini/
+        - docs/xnull/语言方案04-内存管理.md
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.xdk_data:
+        write:
+        - src/xdk/codec/
+        - src/xdk/crypto/
+        - src/xdk/compress/
+        - src/xdk/random/
+        - src/xdk/uuid/
+        - src/xdk/stats/
+        - src/xdk/functional/
+        - src/xdk/graph/
+        - src/xdk/toml/
+        - src/xdk/yaml/
+        - src/xdk/xml/
+        read_only:
+        - src/xdk/core/
+        - docs/design/设计一致性.md
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.xdk_net:
+        write:
+        - src/xdk/net/
+        - src/xdk/sql/
+        - src/xdk/jwt/
+        - docs/design/network/
+        read_only:
+        - src/xdk/crypto/
+        - src/xdk/codec/
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.xdk_services:
+        write:
+        - src/xdk/cache/
+        - src/xdk/queue/
+        - src/xdk/schedule/
+        - src/xdk/event/
+        - src/xdk/resilience/
+        - src/xdk/metrics/
+        - src/xdk/trace/
+        - src/xdk/audit/
+        - src/xdk/terminal/
+        - src/xdk/i18n/
+        - src/xdk/test/
+        - src/xdk/validate/
+        read_only:
+        - src/xdk/core/
+        - src/xdk/net/
+        capacity:
+          write_items: 1
+          read_items: 1
+      growth.qa_toolchain:
+        write:
+        - src/mini/tests/
+        - .github/workflows/
+        - src/cli/
+        read_only:
+        - src/
+        - docs/devlog/
+        capacity:
+          write_items: 1
+          read_items: 1
+    gates: {}
+  mature:
+    phase_range:
+    - P8
+    - release_1_0
+    deliver_platforms:
+    - linux
+    - macos
+    - windows
+    - embedded
+    gate_platforms:
+    - linux_full
+    - macos_full
+    - windows_full
+    - embedded_full
+    forbidden_platforms: []
+    allowed_layers:
+    - L0
+    - L1
+    - L2
+    - L3
+    - L4
+    - L5
+    - L6
+    - L7
+    - L8
+    forbidden_layers: []
+    frozen:
+    - docs/design/t0/
+    - docs/design/release/
+    - docs/design/archive/
+    - release/1.0
+    - 已签字的 docs/xnull/语言方案00-10
+    agents:
+      mature.arch:
+        write:
+        - docs/xnull/
+        - docs/design/架构基线.md
+        - docs/design/包地图.md
+        - docs/design/设计一致性.md
+        - src/xdk/xdk2-packages.tsv
+        read_only:
+        - src/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.frontend:
+        write:
+        - src/mini/main.x
+        - src/mini/tests/
+        read_only:
+        - docs/xnull/
+        - src/toolchain/processors/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.midend:
+        write:
+        - src/mini/main.x
+        - src/toolchain/processors/
+        read_only:
+        - docs/xnull/语言方案03-注解.md
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.backend_perf:
+        write:
+        - src/mini/main.x
+        - src/mini/bin/mini.c
+        - src/mini/bench/
+        read_only:
+        - src/mini/tests/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.runtime:
+        write:
+        - src/runtime/
+        - docs/design/core/runtime/
+        - docs/design/core/execution/
+        read_only:
+        - src/runtime/win32/
+        - src/runtime/embedded/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.ffi_abi:
+        write:
+        - src/ffi/
+        - docs/design/compiler/
+        read_only:
+        - src/runtime/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.xdk_arch:
+        write:
+        - docs/design/
+        - docs/文档地图.md
+        read_only:
+        - src/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.stdlib_l6:
+        write:
+        - src/xdk/os/
+        - src/xdk/gpu/
+        - src/xdk/tensor/
+        - src/xdk/linalg/
+        - src/xdk/geo/
+        - src/xdk/serial/
+        - src/xdk/device/
+        read_only:
+        - src/xdk/core/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.stdlib_l8:
+        write:
+        - src/xdk/api/
+        - src/xdk/db/
+        - src/xdk/ml/
+        - src/xdk/agent/
+        - src/xdk/numerics/
+        - src/xdk/jsonrpc/
+        - src/xdk/mcp/
+        - src/xdk/accel/
+        - src/xdk/embedded/
+        read_only:
+        - src/xdk/core/
+        - src/xdk/net/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.platform:
+        write:
+        - src/runtime/win32/
+        - src/runtime/posix/
+        - src/runtime/embedded/
+        - src/ffi/platform/
+        read_only:
+        - src/runtime/*.c
+        - src/runtime/*.h
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.qa:
+        write:
+        - src/mini/tests/
+        - docs/design/release/
+        read_only:
+        - src/
+        - docs/devlog/
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.toolchain:
+        write:
+        - .github/workflows/
+        - src/cli/
+        - src/mini/build.sh
+        read_only:
+        - src/mini/main.x
+        capacity:
+          write_items: 1
+          read_items: 1
+      mature.docs:
+        write:
+        - docs/zh/
+        - docs/xnull/示例与教程
+        read_only:
+        - docs/xnull/
+        capacity:
+          write_items: 1
+          read_items: 1
+    gates: {}

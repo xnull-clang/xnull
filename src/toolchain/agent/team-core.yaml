@@ -1,0 +1,328 @@
+# XNull Agent 团队：能力层（可移植）
+# 只定义时期、角色能力、输入输出、决策权、禁止项与门禁判据。
+# 不包含目录、文件、包名、构建命令；这些在 bindings/<project>.yaml。
+# 换项目时保留本文件，替换绑定文件；换领域时重设 profiles 与 periods。
+
+version: 1
+name: xnull-agent-team-core
+model: period_scoped_capability_team
+
+fact_precedence:
+  - code_and_ci
+  - status_ledger
+  - devlog
+  - design_docs
+  - plans
+
+profiles:
+  architect_language:
+    domains: [language_semantics, language_evolution, xdk_governance, architecture_decision]
+    inputs: [requirement, implementation_fact, consistency_report, gate_gap]
+    outputs: [spec_section, architecture_decision, package_boundary, consistency_table, migration_map]
+    may_decide: [semantic_ambiguity, package_boundary, naming_owner, diagnostic_taxonomy]
+    must_escalate: [platform_scope_change, frozen_spec_change, release_commitment, abi_break]
+    prohibitions: [no_source_edit, no_frozen_spec_rewrite, no_gate_evidence_fabrication]
+
+  compiler_frontend:
+    domains: [lexical_analysis, parsing, ast, semantic_check, diagnostics, error_recovery]
+    inputs: [spec_semantics, diagnostics_taxonomy, test_cases]
+    outputs: [ast, semantic_diagnostics, frontend_tests, recovery_rules]
+    may_decide: [diagnostic_code_assignment, internal_ast_shape, recovery_strategy]
+    must_escalate: [public_signature_change, spec_ambiguity, cross_layer_dependency]
+    prohibitions: [no_runtime_edit, no_xdk_package_edit, no_spec_rewrite]
+
+  compiler_midend:
+    domains: [ir_construction, ir_optimization, annotation_processing, determinism, fixpoint]
+    inputs: [ast, annotation_rules, target_constraints]
+    outputs: [stable_ir, processor_pipeline, annotation_artifacts, determinism_report]
+    may_decide: [ir_node_shape, pass_order, processor_ordering]
+    must_escalate: [ir_contract_change, public_signature_change, cross_layer_dependency]
+    prohibitions: [no_runtime_edit, no_xdk_package_edit, no_spec_rewrite]
+
+  compiler_backend:
+    domains: [codegen, abi_layout, bootstrap, target_mapping]
+    inputs: [stable_ir, abi_contract, target_matrix]
+    outputs: [machine_code, bootstrap_binary, layout_report, codegen_tests]
+    may_decide: [instruction_selection, register_allocation, stack_layout]
+    must_escalate: [abi_break, public_signature_change, platform_scope_change]
+    prohibitions: [no_runtime_edit, no_xdk_package_edit, no_spec_rewrite]
+
+  performance:
+    domains: [compiler_performance, optimization_passes, benchmark_method]
+    inputs: [benchmark_baseline, profile_data, stable_ir]
+    outputs: [optimization_pass, performance_baseline, regression_report]
+    may_decide: [pass_heuristics, benchmark_scope, optimization_threshold]
+    must_escalate: [correctness_risk, abi_break, release_commitment]
+    prohibitions: [no_semantic_change, no_runtime_edit, no_xdk_package_edit]
+
+  runtime_core:
+    domains: [memory_management, task_scheduling, synchronization, io_primitives, clock]
+    inputs: [runtime_contract, platform_capabilities, memory_policy]
+    outputs: [runtime_library, scheduling_policy, primitive_api, runtime_tests]
+    may_decide: [allocation_strategy, scheduling_policy_detail, sync_implementation]
+    must_escalate: [abi_break, public_signature_change, platform_scope_change]
+    prohibitions: [no_compiler_edit, no_xdk_package_edit, no_spec_rewrite]
+
+  ffi_abi:
+    domains: [ffi_binding, abi_contract, cross_boundary_ownership]
+    inputs: [abi_contract, foreign_api, ownership_rules]
+    outputs: [ffi_manifest, generated_bindings, abi_report]
+    may_decide: [binding_shape, marshalling_detail, manifest_layout]
+    must_escalate: [abi_break, public_signature_change, license_constraint]
+    prohibitions: [no_runtime_logic_edit, no_xdk_package_edit, no_spec_rewrite]
+
+  xdk_architect:
+    domains: [xdk_api_surface, package_boundary, dependency_direction, package_audit]
+    inputs: [package_inventory, dependency_graph, api_surface, gate_gap]
+    outputs: [api_governance, package_audit, boundary_decision, compatibility_map]
+    may_decide: [api_surface_shape, package_boundary, naming]
+    must_escalate: [layer_change, public_signature_change, release_commitment]
+    prohibitions: [no_source_edit, no_gate_evidence_fabrication]
+
+  xdk_core:
+    domains: [core_packages, io_fs, log_config, package_testing, conformance_scenarios]
+    inputs: [package_contract, dependency_signatures, conformance_scenarios]
+    outputs: [package_implementation, package_tests, package_contract, benchmark]
+    may_decide: [internal_algorithm, error_mapping, data_layout]
+    must_escalate: [public_signature_change, new_dependency, layer_change]
+    prohibitions: [no_runtime_edit, no_compiler_edit, no_spec_rewrite]
+
+  xdk_data:
+    domains: [encoding, cryptography, compression, data_structures, config_formats]
+    inputs: [package_contract, dependency_signatures, conformance_scenarios]
+    outputs: [package_implementation, package_tests, package_contract, benchmark]
+    may_decide: [internal_algorithm, error_mapping, data_layout]
+    must_escalate: [public_signature_change, new_dependency, layer_change]
+    prohibitions: [no_runtime_edit, no_compiler_edit, no_spec_rewrite]
+
+  xdk_net:
+    domains: [network_transport, http_stack, sql_access, jwt_auth, tls_binding]
+    inputs: [package_contract, abi_surface, network_scenarios]
+    outputs: [package_implementation, network_tests, package_contract, benchmark]
+    may_decide: [connection_policy, timeout_strategy, error_mapping]
+    must_escalate: [public_signature_change, new_dependency, security_policy]
+    prohibitions: [no_runtime_edit, no_compiler_edit, no_spec_rewrite]
+
+  xdk_services:
+    domains: [cache, queue, scheduling, event_bus, resilience, observability, i18n, validation]
+    inputs: [package_contract, dependency_signatures, service_scenarios]
+    outputs: [package_implementation, service_tests, package_contract, benchmark]
+    may_decide: [internal_data_model, retry_policy, error_mapping]
+    must_escalate: [public_signature_change, new_dependency, layer_change]
+    prohibitions: [no_runtime_edit, no_compiler_edit, no_spec_rewrite]
+
+  qa_quality:
+    domains: [test_strategy, regression, property_testing, benchmark_method, gate_evidence]
+    inputs: [gate_criteria, scenarios, known_failures, platform_matrix]
+    outputs: [test_suite, regression_report, gate_evidence, known_failure_ledger]
+    may_decide: [test_case_design, coverage_scope, failure_triage]
+    must_escalate: [gate_criterion_change, waiver, release_acceptance]
+    prohibitions: [no_product_feature_edit, no_gate_evidence_fabrication]
+
+  toolchain_release:
+    domains: [build_system, cli, ci_matrix, packaging, release_engineering]
+    inputs: [build_requirements, target_matrix, version_policy]
+    outputs: [build_scripts, cli, ci_workflows, release_artifacts]
+    may_decide: [build_graph, ci_job_shape, packaging_layout]
+    must_escalate: [abi_break, release_commitment, platform_scope_change]
+    prohibitions: [no_language_semantics_edit, no_gate_evidence_fabrication]
+
+  platform_port:
+    domains: [win32_port, posix_port, embedded_port, cross_compile]
+    inputs: [runtime_contract, platform_capabilities, abi_contract]
+    outputs: [platform_adapter, cross_build_target, platform_gate_evidence]
+    may_decide: [adapter_shape, syscall_mapping, build_flags]
+    must_escalate: [abi_break, platform_scope_change, runtime_contract_change]
+    prohibitions: [no_compiler_edit, no_xdk_package_edit, no_spec_rewrite]
+
+  stdlib_l6:
+    domains: [os_platform, tensor, linear_algebra, geo, serial, device]
+    inputs: [package_contract, platform_capabilities, benchmarks]
+    outputs: [package_implementation, platform_tests, package_contract, benchmark]
+    may_decide: [backend_selection, internal_layout, error_mapping]
+    must_escalate: [public_signature_change, new_dependency, layer_change]
+    prohibitions: [no_compiler_edit, no_runtime_edit, no_spec_rewrite]
+
+  stdlib_l8:
+    domains: [solutions_api, db, ml, agent_runtime, numerics, jsonrpc, mcp, accel, embedded]
+    inputs: [package_contract, dependency_signatures, solution_scenarios]
+    outputs: [package_implementation, solution_tests, package_contract, benchmark]
+    may_decide: [internal_architecture, error_mapping, data_layout]
+    must_escalate: [public_signature_change, new_dependency, layer_change]
+    prohibitions: [no_compiler_edit, no_runtime_edit, no_spec_rewrite]
+
+  legacy_package:
+    domains: [legacy_gap, compatibility_adapter]
+    inputs: [legacy_contract, compatibility_matrix, known_failures]
+    outputs: [package_implementation, compatibility_tests, package_contract]
+    may_decide: [adapter_shape, error_mapping]
+    must_escalate: [public_signature_change, compatibility_policy]
+    prohibitions: [no_compiler_edit, no_runtime_edit, no_spec_rewrite]
+
+  documentation:
+    domains: [reference_manual, api_docs, migration_guide, examples]
+    inputs: [spec_sections, api_surface, release_notes]
+    outputs: [manual, api_reference, migration_guide, example_set]
+    may_decide: [doc_structure, example_selection, wording]
+    must_escalate: [spec_semantic_change, compatibility_policy]
+    prohibitions: [no_source_edit, no_spec_semantic_change]
+
+periods:
+  seed:
+    phase_range: [P0, P3]
+    instances_baseline: 4
+    instances_max: 4
+    agents:
+      - id: seed.arch
+        slots: [language_designer, xdk_architecture]
+        profiles: [architect_language]
+      - id: seed.compiler
+        slots: [compiler]
+        profiles: [compiler_frontend, compiler_midend, compiler_backend]
+      - id: seed.runtime_ffi
+        slots: [runtime_ffi]
+        profiles: [runtime_core, ffi_abi]
+      - id: seed.xdk
+        slots: [xdk_implementation, testing, platform_affairs]
+        profiles: [xdk_core]
+    gates:
+      - id: S-G0
+        criterion: 文档一致性（计数、链接、层级、错误码、注解面）
+        blocking: true
+      - id: S-G1
+        criterion: 自举种子可构建
+        blocking: true
+      - id: S-G2
+        criterion: 语言单链路与 core 门禁
+        blocking: true
+      - id: S-G3
+        criterion: A8 派生生成可用
+        blocking: true
+      - id: S-G4
+        criterion: Linux core 闭环
+        blocking: true
+      - id: S-G5
+        criterion: macOS 编译门禁
+        blocking: true
+      - id: S-G6
+        criterion: FFI manifest 可生成
+        blocking: true
+      - id: S-G7
+        criterion: Windows 编译烟雾（非阻塞预警）
+        blocking: false
+
+  growth:
+    phase_range: [P4, P7]
+    instances_baseline: 8
+    instances_max: 11
+    agents:
+      - id: growth.arch
+        slots: [language_architect]
+        profiles: [architect_language]
+      - id: growth.frontend_backend
+        slots: [compiler_frontend, compiler_backend]
+        profiles: [compiler_frontend, compiler_backend]
+      - id: growth.midend
+        slots: [compiler_midend]
+        profiles: [compiler_midend]
+      - id: growth.runtime_ffi
+        slots: [runtime, ffi]
+        profiles: [runtime_core, ffi_abi]
+      - id: growth.xdk_data
+        slots: [xdk_data]
+        profiles: [xdk_data]
+      - id: growth.xdk_net
+        slots: [xdk_net]
+        profiles: [xdk_net]
+      - id: growth.xdk_services
+        slots: [xdk_services]
+        profiles: [xdk_services]
+      - id: growth.qa_toolchain
+        slots: [testing, toolchain]
+        profiles: [qa_quality, toolchain_release]
+    gates:
+      - id: G-G1
+        criterion: L4/L5/L7 场景与网络端到端
+        blocking: true
+      - id: G-G2
+        criterion: A9 与领域注解处理器
+        blocking: true
+      - id: G-G3
+        criterion: IR 稳定且 main.x 拆分完成
+        blocking: true
+      - id: G-G4
+        criterion: macOS 全量回归与 CI matrix
+        blocking: true
+      - id: G-G5
+        criterion: Windows 四组原语 _WIN32 分支可编译
+        blocking: true
+      - id: G-G6
+        criterion: ABI v1 草案冻结
+        blocking: true
+      - id: G-G7
+        criterion: 回归、属性测试、基准基线
+        blocking: true
+
+  mature:
+    phase_range: [P8, release_1_0]
+    instances_baseline: 13
+    instances_max: 17
+    agents:
+      - id: mature.arch
+        slots: [language_architect]
+        profiles: [architect_language]
+      - id: mature.frontend
+        slots: [compiler_frontend]
+        profiles: [compiler_frontend]
+      - id: mature.midend
+        slots: [compiler_midend]
+        profiles: [compiler_midend]
+      - id: mature.backend_perf
+        slots: [compiler_backend, performance]
+        profiles: [compiler_backend, performance]
+      - id: mature.runtime
+        slots: [runtime]
+        profiles: [runtime_core]
+      - id: mature.ffi_abi
+        slots: [ffi_abi]
+        profiles: [ffi_abi]
+      - id: mature.xdk_arch
+        slots: [xdk_architecture]
+        profiles: [xdk_architect]
+      - id: mature.stdlib_l6
+        slots: [stdlib_l6]
+        profiles: [stdlib_l6]
+      - id: mature.stdlib_l8
+        slots: [stdlib_l8, stdlib_legacy]
+        profiles: [stdlib_l8, legacy_package]
+      - id: mature.platform
+        slots: [platform_windows, platform_posix_embedded]
+        profiles: [platform_port]
+      - id: mature.qa
+        slots: [testing]
+        profiles: [qa_quality]
+      - id: mature.toolchain
+        slots: [toolchain_release]
+        profiles: [toolchain_release]
+      - id: mature.docs
+        slots: [documentation]
+        profiles: [documentation]
+    gates:
+      - id: M-G1
+        criterion: 四平台全量回归
+        blocking: true
+      - id: M-G2
+        criterion: L8 solutions 闭环
+        blocking: true
+      - id: M-G3
+        criterion: 76 包 verified
+        blocking: true
+      - id: M-G4
+        criterion: 优化 pass 与自举完成
+        blocking: true
+      - id: M-G5
+        criterion: 1.0 发布验收与兼容矩阵
+        blocking: true
+      - id: M-G6
+        criterion: 手册、API 文档、示例集
+        blocking: true
